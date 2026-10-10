@@ -1,0 +1,81 @@
+{
+  "cards": {
+    "revenue": {
+      "label": "Total Revenue",
+      "title": "Trending up this month",
+      "note": "Visitors for the last 6 months"
+    },
+    "customers": {
+      "label": "New Customers",
+      "title": "Down 20% this period",
+      "note": "Acquisition needs attention"
+    },
+    "accounts": {
+      "label": "Active Accounts",
+      "title": "Strong user retention",
+      "note": "Engagement exceeds targets"
+    },
+    "growth": {
+      "label": "Growth Rate",
+      "title": "Steady performance increase",
+      "note": "Meets growth projections"
+    }
+  },
+  "chart": {
+    "title": "Total Visitors",
+    "totalFor": "Total for the {{range}}",
+    "visitors": "Visitors",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "range": {
+      "label": "Select a range",
+      "90d": "Last 3 months",
+      "30d": "Last 30 days",
+      "7d": "Last 7 days"
+    }
+  },
+  "table": {
+    "view": "View",
+    "selectView": "Select a view",
+    "outline": "Outline",
+    "pastPerformance": "Past Performance",
+    "keyPersonnel": "Key Personnel",
+    "focusDocuments": "Focus Documents",
+    "addSection": "Add Section",
+    "customizeColumns": "Customize Columns",
+    "columns": "Columns",
+    "dragToReorder": "Drag to reorder",
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "header": "Header",
+    "sectionType": "Section Type",
+    "status": "Status",
+    "target": "Target",
+    "limit": "Limit",
+    "reviewer": "Reviewer",
+    "assignReviewer": "Assign reviewer",
+    "openMenu": "Open menu",
+    "edit": "Edit",
+    "makeCopy": "Make a copy",
+    "favorite": "Favorite",
+    "delete": "Delete",
+    "saving": "Saving {{name}}",
+    "done": "Done",
+    "error": "Error",
+    "noResults": "No results.",
+    "rowsSelected": "{{selected}} of {{total}} row(s) selected.",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{count}}",
+    "firstPage": "Go to first page",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "lastPage": "Go to last page",
+    "submit": "Submit",
+    "type": "Type",
+    "selectType": "Select a type",
+    "selectStatus": "Select a status",
+    "selectReviewer": "Select a reviewer",
+    "trendingUp": "Trending up by 5.2% this month",
+    "trendNote": "Showing total visitors for the last 6 months. This is just some random text to test the layout. It spans multiple lines and should wrap around."
+  }
+}

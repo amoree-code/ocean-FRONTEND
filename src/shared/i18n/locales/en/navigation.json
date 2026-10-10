@@ -1,0 +1,9 @@
+{
+  "home": "Home",
+  "items": "Example page",
+  "notFoundTitle": "Page not found",
+  "notFoundText": "The page you are looking for does not exist.",
+  "errorTitle": "Something went wrong",
+  "retry": "Try again",
+  "goHome": "Go home"
+}

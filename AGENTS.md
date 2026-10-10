@@ -1,0 +1,125 @@
+# AI usage rules
+
+Backend-agnostic dashboard template (React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9,
+react-hook-form + zod 4, Tailwind v4 + shadcn/ui radix-nova, i18next en/ar, MSW, Vitest, Playwright, Biome, Knip, Changesets).
+Read `README.md` for commands and structure. This file is the rules; follow them even when a shortcut is possible.
+
+## Folder structure (do not deviate)
+
+```text
+src/
+├── main.tsx                      # entry: mock bootstrap, router, providers
+├── routeTree.gen.ts              # generated, never edit
+├── app/                          # app wiring only, no feature code
+│   ├── config/    env.ts roles.ts
+│   ├── providers/ app, query, theme, locale providers
+│   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
+│   └── styles/    globals.css tokens.css layout.css
+├── routes/                       # file-based routes; pages own their code
+│   ├── __root.tsx
+│   ├── _auth/                    # centered auth layout (route.tsx)
+│   │   ├── login/    index.tsx + -components -services -schemas
+│   │   └── register/ index.tsx + -components -services -schemas -tests
+│   └── _dashboard/               # sidebar-16 layout (route.tsx) + auth guard
+│       ├── index.tsx + -home/    # home page and its parts (dashboard-01)
+│       ├── forbidden.tsx
+│       └── example-page/         # reference page: copy it with `pnpm gen:page`
+│           ├── index.tsx  $itemId.tsx
+│           └── -components -services -queries -schemas -types -tests
+├── mocks/                        # MSW, dev/test only: browser.ts server.ts handlers/
+└── shared/                       # only code used by 2+ pages
+    ├── lib/                      # infrastructure, no UI
+    │   ├── http/    http-client, auth-interceptor, refresh-token, api-config, normalize-*
+    │   ├── tokens/  token-store (contract) + token-storage (implementations)
+    │   ├── user/    current-user query, normalize-user, logout, use-complete-sign-in, types
+    │   ├── access/  has-role
+    │   ├── guards/  require-authenticated, redirect-if-authenticated, require-role
+    │   └── query/   query-client
+    ├── i18n/                     # removable: use-t, use-locale, format, i18n, locale-config, locales/{en,ar}/<namespace>.json
+    ├── components/
+    │   ├── ui/                   # shadcn, generated
+    │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
+    │   ├── layout/               # app-sidebar, site-header, nav-*, dashboard-layout, switchers
+    │   ├── feedback/             # not-found, error-view, empty-state
+    │   └── access/               # role-gate
+    ├── hooks/                    # use-mobile (shadcn)
+    └── testing/                  # setup.ts, render.tsx
+```
+
+Outside `src/`: `scripts/gen-page.ts`, `e2e/` (Playwright), `.changeset/`, `.github/workflows/`, `public/` (MSW worker), `AGENTS.md`, `README.md`.
+
+Where things go:
+
+| Need | Place |
+|---|---|
+| New page or route | `src/routes/_dashboard/<page>/` via `pnpm gen:page` (public pages under `_auth`) |
+| Endpoint call, query, mutation, schema, type, test of one page | that page's `-services/-queries/-schemas/-types/-tests` |
+| Backend shape or auth change | `src/shared/lib/` only |
+| Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
+| Base UI component | shadcn into `src/shared/components/ui` |
+| Translation text | `src/shared/i18n/locales/{en,ar}/<namespace>.json` |
+| Mock endpoint | `src/mocks/handlers/` |
+| Spacing, colors | `src/app/styles/layout.css`, `tokens.css` |
+
+Forbidden: new top-level folders under `src/`; global `api/`, `services/`, `store/`, `types/`, `utils/`, `helpers/` or `constants/` folders;
+page code inside `shared/`; feature code inside `app/`; domain types in `shared/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are real routes.
+If a rule blocks a task, stop and ask instead of inventing a new location. Keep this tree in sync when you add a folder (and tell the user).
+
+## Architecture rules
+
+- **Page ownership.** A page lives in `src/routes/<layout>/<page>/` and owns `-components/ -services/ -queries/ -schemas/ -types/ -tests/`.
+  Folders and files prefixed with `-` are not routes. A page never imports from another page.
+- **Shared admission.** Move code to `src/shared` only when two real pages use it, it has no page knowledge, and one clear name.
+  No `helpers.ts` / `utils.ts` dumping grounds.
+- **State owners, one each.** Server data: TanStack Query. Filters, paging, sorting: router search params (zod schema in the page).
+  Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
+- **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
+  Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
+- **Backend adaptation lives only in `src/shared/lib/`:** `http/api-config.ts`, `normalize-pagination.ts`, `normalize-error.ts`,
+  `user/normalize-user.ts`, `tokens/token-store.ts`. Do not reshape backend data inside pages.
+- **Errors.** Never show raw backend messages. Use `errorMessageKey(error)` and translate it.
+- **Roles.** Role names only in `src/app/config/roles.ts`. A page declares who may open it in its route file
+  (`staticData.roles` + `beforeLoad: requireRole(...)`); the sidebar is generated from `staticData.nav`. `RoleGate` is UX only,
+  the backend stays authoritative. Do not hardcode role strings elsewhere.
+- **Mocks.** Only MSW in `src/mocks`, removable. No axios adapters, no mock flags in components. Mock credentials stay in mock files and the login hint.
+- **New page:** `pnpm gen:page <plural> [singular]`, then edit services/types/translations and add an MSW handler. Do not copy folders by hand.
+
+## UI rules
+
+- **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/shared/components/ui`.
+  Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping.
+  The registry imports `cn` from the `cn` package; keep it.
+- **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
+  Do not hardcode page padding or section gaps in components. Layout follows the shadcn `sidebar-16` structure; do not change it without being asked.
+- **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
+- **RTL is a hard requirement.** Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`.
+  Directional icons get `rtl:rotate-180`. Latin text (emails, ids, code) inside Arabic UI goes in `<bdi dir="ltr">`; never mix them in one string.
+- **No visible text in components.** Every string is a translation key in `src/shared/i18n/locales/{en,ar}/<namespace>.json`; add both languages together.
+  Components use `useT`, never `react-i18next` directly. Zod messages are `namespace:key` strings resolved by the form.
+  Format numbers, dates and currency through `useFormat`, not `toLocaleString` with a fixed locale.
+- Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
+
+## Generated or protected files
+
+Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.yaml`, `public/mockServiceWorker.js`.
+Never put secrets in files; `.env` holds only the variables listed in `.env.example` (report key names, never values).
+
+## Definition of done
+
+Run from the repo root and report each result separately, including what you did **not** run:
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test && VITE_API_MOCK=true pnpm build && pnpm knip && pnpm size
+pnpm e2e        # Playwright, desktop + mobile
+```
+
+A UI change is verified only after looking at it in the browser (desktop and mobile, LTR and RTL, light and dark) and saying which of those you checked.
+Add or update a unit test for every new schema, service, guard or pure function. User-facing changes also need `pnpm changeset`.
+
+## Working rules
+
+- Do not add a dependency, abstraction layer or file without a concrete need in the current task; say why when you do.
+- Do not "fix" unrelated code while changing something. Mention it instead.
+- Keep changes small and match the surrounding style (Biome formats; run `pnpm lint:fix`).
+- Tell the user what was verified versus assumed. Never claim a check passed without running it.
+- Git: work on a branch, never on `main`; do not push, merge or rewrite history without explicit approval.

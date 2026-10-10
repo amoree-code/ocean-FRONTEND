@@ -1,0 +1,9 @@
+{
+  "network": "Cannot reach the server. Check your connection.",
+  "unauthorized": "Your session has expired. Please sign in again.",
+  "forbidden": "You are not allowed to do this.",
+  "not_found": "The requested item was not found.",
+  "validation": "Some values are invalid.",
+  "server": "The server had a problem. Try again later.",
+  "unknown": "Something went wrong."
+}
