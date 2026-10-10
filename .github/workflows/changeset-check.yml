@@ -4,6 +4,8 @@ on:
 
 jobs:
   changeset:
+    # The Version Packages PR consumes the changesets, so it has none of its own.
+    if: github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,4 +17,5 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fails when the PR has no changeset; use `pnpm changeset --empty` for non user-facing PRs.
       - run: pnpm exec changeset status --since=origin/${{ github.base_ref }}
