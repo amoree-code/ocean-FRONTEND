@@ -36,10 +36,11 @@ export function SectionCards() {
           <Card key={card.key} className="@container/card">
             <CardHeader>
               <CardDescription>{t(`cards.${card.key}.label`)}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+              {/* The value spans both columns so a long number never pushes the badge out of the card. */}
+              <CardTitle className="col-span-2 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
                 {value}
               </CardTitle>
-              <CardAction>
+              <CardAction className="row-span-1">
                 <Badge variant="outline">
                   <Icon />
                   {format.percent(card.trend)}

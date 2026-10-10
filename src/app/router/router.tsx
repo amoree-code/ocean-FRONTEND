@@ -3,6 +3,7 @@ import { createRouter } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 import { ErrorView } from '@/shared/components/feedback/error-view';
 import { NotFound } from '@/shared/components/feedback/not-found';
+import { mainScrollId } from '@/shared/components/layout/main-scroll';
 import { routeTree } from '../../routeTree.gen';
 import { RoutePending } from './route-pending';
 
@@ -15,6 +16,8 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultErrorComponent: ErrorView,
     defaultNotFoundComponent: NotFound,
     scrollRestoration: true,
+    // The dashboard scrolls its main area, not the window.
+    scrollToTopSelectors: [`#${mainScrollId}`],
   });
 }
 

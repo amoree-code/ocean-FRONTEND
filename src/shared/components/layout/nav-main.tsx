@@ -6,7 +6,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/shared/components/ui/sidebar';
+import { useLocale } from '@/shared/i18n/use-locale';
 
 export interface NavItem {
   to: string;
@@ -16,27 +18,37 @@ export interface NavItem {
 
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
 
+/** `/items` is active on `/items` and `/items/42`, never on `/items-archive`. */
+export const isNavActive = (pathname: string, to: string) => {
+  const current = trimSlash(pathname);
+  const target = trimSlash(to);
+  return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`);
+};
+
 export function NavMain({ items }: { items: NavItem[] }) {
-  const pathname = trimSlash(useRouterState({ select: (state) => state.location.pathname }));
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { isMobile, setOpenMobile } = useSidebar();
+  const { dir } = useLocale();
+  const tooltipSide = dir === 'rtl' ? 'left' : 'right';
 
   return (
-    <SidebarGroup className="p-3">
+    <SidebarGroup className="p-3 group-data-[collapsible=icon]:p-2">
       <SidebarGroupContent>
         <SidebarMenu className="gap-2">
-          {items.map(({ to, label, icon: Icon }) => {
-            const target = trimSlash(to);
-            const active = target === '/' ? pathname === '/' : pathname.startsWith(target);
-            return (
-              <SidebarMenuItem key={to}>
-                <SidebarMenuButton asChild isActive={active} tooltip={label}>
-                  <Link to={to}>
-                    <Icon />
-                    <span>{label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
+          {items.map(({ to, label, icon: Icon }) => (
+            <SidebarMenuItem key={to}>
+              <SidebarMenuButton
+                asChild
+                isActive={isNavActive(pathname, to)}
+                tooltip={{ children: label, side: tooltipSide }}
+              >
+                <Link to={to} onClick={() => isMobile && setOpenMobile(false)}>
+                  <Icon />
+                  <span>{label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
