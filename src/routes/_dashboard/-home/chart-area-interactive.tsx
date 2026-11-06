@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
+import { useLocale } from '@/app/providers/locale-provider';
 import {
   Card,
   CardAction,
@@ -22,7 +23,6 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group';
-import { useLocale } from '@/shared/hooks/use-locale';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 
 const chartData = [
@@ -128,7 +128,10 @@ export function ChartAreaInteractive() {
     mobile: { label: 'Mobile', color: 'var(--primary)' },
   } satisfies ChartConfig;
   const formatDay = (value: string) =>
-    new Date(value).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+    new Date(value).toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+    });
   const [timeRange, setTimeRange] = React.useState('90d');
 
   React.useEffect(() => {

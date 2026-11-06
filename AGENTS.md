@@ -25,7 +25,7 @@ Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Knip
 ## Starting a new project from this template
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
-rename the package and reset the version and `CHANGELOG.md`, set `appName` (and the other defaults) in `src/app/config/app.json` and the title in `index.html`,
+rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/app/config/env.ts`) and the title in `index.html`,
 replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, then add pages by copying `example-page`.
 Delete the `-home` demo content and `example-page` only after the first real pages exist.
 A project changes tokens and content, not structure.
@@ -34,11 +34,11 @@ A project changes tokens and content, not structure.
 
 ```text
 src/
-├── main.tsx                      # entry: HTTP error handler, router, providers
+├── main.tsx                      # entry: query client, router, providers
 ├── routeTree.gen.ts              # generated, never edit
 ├── app/                          # app wiring only, no feature code
-│   ├── config/    app.json (defaults) env.ts
-│   ├── providers/ app, query, theme, locale providers
+│   ├── config/    env.ts (env variables and their defaults)
+│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale)
 │   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
 │   └── styles/    globals.css tokens.css layout.css
 ├── routes/                       # file-based routes; pages own their code
@@ -50,14 +50,13 @@ src/
 │           └── -components -services -queries -schemas -types
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
-    │   ├── http/    http-client.ts (axios setup + pagination shape), error.ts (ApiError, messages, handler)
-    │   └── query/   query-client (retry policy + global error reporting)
+    │   └── http/    http-client.ts (axios setup), error.ts (getErrorMessage + the messages)
     ├── components/
     │   ├── ui/                   # shadcn, generated
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
-    │   ├── layout/               # app-sidebar, site-header, nav-main, dashboard-layout, main-scroll, theme-toggle
+    │   ├── layout/               # app-sidebar, site-header, nav-main, nav-user, dashboard-layout, main-scroll, theme-toggle
     │   └── feedback/             # not-found, error-view, empty-state
-    └── hooks/                    # use-mobile (shadcn), use-locale (language, direction, formats)
+    └── hooks/                    # use-mobile (shadcn)
 ```
 
 Outside `src/`: `playwright.config.ts`, `.changeset/`, `.github/workflows/` (CI, changeset check, release),
@@ -72,8 +71,7 @@ Where things go:
 | Backend shape or error change | `src/shared/lib/http/` only |
 | Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
 | Base UI component | shadcn into `src/shared/components/ui` |
-| App name, default language, API defaults | `src/app/config/app.json` |
-| Env variables | `src/app/config/env.ts` |
+| App name, API URL, other env variables and their defaults | `src/app/config/env.ts` (+ `.env.example`) |
 | Spacing, colors | `src/app/styles/layout.css`, `tokens.css` |
 
 Forbidden: new top-level folders under `src/`; global `api/`, `services/`, `store/`, `types/`, `utils/`, `helpers/` or `constants/` folders;
@@ -90,27 +88,22 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
 - **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
   Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
-- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, `normalizePage`) and `error.ts` (`toApiError`).
+- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (error messages).
   Do not reshape backend data inside pages.
-- **Language, direction and display formatting** come from `useLocale()` (`{ locale, dir, setLocale, format }`), provided by `LocaleProvider`.
-  Format numbers, dates, currency and percentages with `format.*`, not scattered `toLocaleString` calls. Defaults and the language list are in `app.json`.
+- **Language and direction** come from `useLocale()` (`{ locale, dir }`), set by `LocaleProvider` in `app/providers/locale-provider.tsx`.
+  The provider only initialises them (props, defaults English / left-to-right); it reads no config or storage. Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
   The template has no translation files: visible text is plain text until a project adds a translation library.
 
 ## HTTP errors
 
-One path for every failure, so no page writes its own error handling:
+Two files in `src/shared/lib/http/`, nothing else:
 
-1. `httpClient` (`http-client.ts`) turns every failure into an `ApiError` (`error.ts`): a `code` (`network`, `timeout`, `canceled`, `unauthorized`,
-   `forbidden`, `not_found`, `conflict`, `validation`, `rate_limited`, `server`, `unknown`), the `status`, optional `fieldErrors` and `requestId`.
-   `toApiError` in `error.ts` is the only place that reads the backend's error shape.
-2. **Never show raw backend messages.** `ApiError.message` comes from the `errorMessages` table in `error.ts`; edit the wording there.
-3. **Retries.** `query-client.ts` retries a query twice, only for `network`, `timeout` and `server`; never for client errors. Mutations do not retry.
-4. **Reporting.** A failed mutation, or a failed refresh of data the user already sees, goes to the handler set in `main.tsx`
-   (default: one toast per error code). A failed first load is shown by the route's `ErrorView`. Canceled requests are never reported.
-   A page that shows its own error for a query or mutation passes `meta: { silent: true }`.
-5. **Mutations in components** use `mutate(values, { onSuccess })` and show success only; do not wrap them in `try/catch` to toast the error.
-6. **Auth-shaped errors** (`unauthorized`, `forbidden`) get project rules in the `main.tsx` handler (for example clear the cache and go to the login page).
-7. **Validation.** Show `ApiError.fieldErrors` next to the form fields (react-hook-form `setError`).
+1. `http-client.ts` is the axios setup (`httpClient`): base URL, timeout, and where a request interceptor for auth would go.
+2. `error.ts` is the handler: `getErrorMessage(error)` returns the message users read, and the `messages` table in the same file is where you define the wording.
+   **Never show raw backend messages**; always go through `getErrorMessage`.
+
+Where the message is shown: **in the `catch` that handles the error** (a form, a button, a mutation's `onError`) and in the route's `ErrorView` for a failed page load.
+Nothing shows errors globally, so each place calls `getErrorMessage(error)` once. Auth-shaped errors (401, 403) get project rules where the project decides (for example the `QueryClient` in `main.tsx`).
 
 ## UI rules
 
@@ -120,7 +113,7 @@ One path for every failure, so no page writes its own error handling:
 - **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
 - **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
-- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (an `rtl` entry in `app.json`) works.
+- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`<LocaleProvider dir="rtl">`) works.
   Radix `side`/`align` props do not flip: compute them from `useLocale().dir`.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
@@ -136,6 +129,7 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
   Navigation is generated from each route's `staticData.nav` (`label`, `icon`, `order`); never hardcode nav items.
   The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
 - **Brand.** The brand mark lives in `SidebarHeader` in `app-sidebar.tsx`; projects replace the icon, not the structure.
+- **User widget.** `SidebarFooter` shows `NavUser` (avatar, name, email) when `DashboardLayout` gets a `user`; `routes/_dashboard/route.tsx` passes a placeholder until the project has real auth.
 - **Header.** Page title comes from the deepest route's `staticData.title` or `nav.label`; header actions (theme) stay at the end.
 - **Remove:** replace `routes/_dashboard/route.tsx` with the project's own layout and delete `shared/components/layout` and `ui/sidebar.tsx`.
 
@@ -143,7 +137,7 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 
 The template has no auth, roles, translation library or mocks. When a project needs one, add it in the place that already exists for it, and add its rules to this file:
 
-- **Authentication:** token storage and a request interceptor in `src/shared/lib/http/` (or a new `src/shared/lib/auth/`), the 401 reaction in the `main.tsx` error handler,
+- **Authentication:** token storage and a request interceptor in `src/shared/lib/http/` (or a new `src/shared/lib/auth/`), the 401 reaction in `main.tsx`,
   a guard in the layout route's `beforeLoad`, login pages under a new `routes/_auth/` layout.
 - **Translations:** add the library the project needs (for example i18next) behind `LocaleProvider`/`useLocale`, and keep every visible string out of components from the first commit.
 - **Mock backend:** MSW in a removable `src/mocks/` folder, never mock flags inside components.

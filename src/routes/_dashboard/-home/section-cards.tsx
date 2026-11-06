@@ -1,4 +1,5 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
+import { useLocale } from '@/app/providers/locale-provider';
 import { Badge } from '@/shared/components/ui/badge';
 import {
   Card,
@@ -8,7 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { useLocale } from '@/shared/hooks/use-locale';
+
+const percent = {
+  style: 'percent',
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+} as const;
 
 // Demo numbers. Replace with data from a page query.
 const cards = [
@@ -48,17 +54,20 @@ const cards = [
 ] as const;
 
 export function SectionCards() {
-  const { format } = useLocale();
+  const { locale } = useLocale();
   return (
     <div className="grid grid-cols-1 gap-(--page-gap) *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
       {cards.map((card) => {
         const Icon = card.trend >= 0 ? TrendingUp : TrendingDown;
         const value =
           'currency' in card
-            ? format.currency(card.value, card.currency)
+            ? card.value.toLocaleString(locale, {
+                style: 'currency',
+                currency: card.currency,
+              })
             : 'percent' in card
-              ? format.percent(card.percent)
-              : format.number(card.value);
+              ? card.percent.toLocaleString(locale, percent)
+              : card.value.toLocaleString(locale);
         return (
           <Card key={card.key} className="@container/card">
             <CardHeader>
@@ -70,7 +79,7 @@ export function SectionCards() {
               <CardAction className="row-span-1">
                 <Badge variant="outline">
                   <Icon />
-                  {format.percent(card.trend)}
+                  {card.trend.toLocaleString(locale, percent)}
                 </Badge>
               </CardAction>
             </CardHeader>

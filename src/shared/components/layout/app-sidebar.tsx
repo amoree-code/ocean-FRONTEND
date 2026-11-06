@@ -1,21 +1,26 @@
 import { Link, useRouter } from '@tanstack/react-router';
 import { Command } from 'lucide-react';
 import type { ComponentProps } from 'react';
-import app from '@/app/config/app.json';
+import { env } from '@/app/config/env';
+import { useLocale } from '@/app/providers/locale-provider';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from '@/shared/components/ui/sidebar';
-import { useLocale } from '@/shared/hooks/use-locale';
 import { NavMain } from './nav-main';
+import { NavUser, type NavUserData } from './nav-user';
 
 /** Navigation is generated from each route's staticData.nav; nothing to edit per page. */
-export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) {
+export function AppSidebar({
+  user,
+  ...props
+}: Omit<ComponentProps<typeof Sidebar>, 'side'> & { user?: NavUserData }) {
   const { dir } = useLocale();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -47,12 +52,12 @@ export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) 
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to="/" onClick={() => isMobile && setOpenMobile(false)}>
+              <Link className="" to="/" onClick={() => isMobile && setOpenMobile(false)}>
                 {/* Brand mark: replace the icon with the project logo. */}
                 <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Command className="size-4" />
                 </div>
-                <span className="truncate font-semibold">{app.appName}</span>
+                <span className="truncate font-semibold">{env.VITE_APP_NAME}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -61,6 +66,11 @@ export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) 
       <SidebarContent>
         <NavMain items={items} />
       </SidebarContent>
+      {user ? (
+        <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
+          <NavUser user={user} />
+        </SidebarFooter>
+      ) : null}
     </Sidebar>
   );
 }

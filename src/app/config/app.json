@@ -1,9 +1,0 @@
-{
-  "appName": "Dashboard Template",
-  "defaultLocale": "en",
-  "locales": {
-    "en": { "label": "English", "dir": "ltr" },
-    "ar": { "label": "العربية", "dir": "rtl" }
-  },
-  "api": { "baseUrl": "/api", "timeoutMs": 15000 }
-}

@@ -11,8 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
-import { Route as DashboardExamplePageIndexRouteImport } from './routes/_dashboard/example-page/index'
-import { Route as DashboardExamplePageItemIdRouteImport } from './routes/_dashboard/example-page/$itemId'
 
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
@@ -23,47 +21,24 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const DashboardExamplePageIndexRoute =
-  DashboardExamplePageIndexRouteImport.update({
-    id: '/example-page/',
-    path: '/example-page/',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
-const DashboardExamplePageItemIdRoute =
-  DashboardExamplePageItemIdRouteImport.update({
-    id: '/example-page/$itemId',
-    path: '/example-page/$itemId',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
-  '/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
-  '/example-page/': typeof DashboardExamplePageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
-  '/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
-  '/example-page': typeof DashboardExamplePageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/_dashboard/': typeof DashboardIndexRoute
-  '/_dashboard/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
-  '/_dashboard/example-page/': typeof DashboardExamplePageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/example-page/$itemId' | '/example-page/'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/example-page/$itemId' | '/example-page'
-  id:
-    | '__root__'
-    | '/_dashboard'
-    | '/_dashboard/'
-    | '/_dashboard/example-page/$itemId'
-    | '/_dashboard/example-page/'
+  to: '/'
+  id: '__root__' | '/_dashboard' | '/_dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -86,33 +61,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/_dashboard/example-page/': {
-      id: '/_dashboard/example-page/'
-      path: '/example-page'
-      fullPath: '/example-page/'
-      preLoaderRoute: typeof DashboardExamplePageIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/_dashboard/example-page/$itemId': {
-      id: '/_dashboard/example-page/$itemId'
-      path: '/example-page/$itemId'
-      fullPath: '/example-page/$itemId'
-      preLoaderRoute: typeof DashboardExamplePageItemIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
   }
 }
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
-  DashboardExamplePageItemIdRoute: typeof DashboardExamplePageItemIdRoute
-  DashboardExamplePageIndexRoute: typeof DashboardExamplePageIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
-  DashboardExamplePageItemIdRoute: DashboardExamplePageItemIdRoute,
-  DashboardExamplePageIndexRoute: DashboardExamplePageIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(

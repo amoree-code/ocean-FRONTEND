@@ -1,21 +1,18 @@
+import { QueryClient } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { toast } from 'sonner';
 import { AppProviders } from '@/app/providers/app-providers';
 import { createAppRouter } from '@/app/router/router';
-import { setHttpErrorHandler } from '@/shared/lib/http/error';
-import { createQueryClient } from '@/shared/lib/query/query-client';
 import '@/app/styles/globals.css';
 
-const queryClient = createQueryClient();
-const router = createAppRouter(queryClient);
-
-// What a failed request does to the user. One toast per error kind, so repeats replace each other.
-// Add project rules here, e.g. on "unauthorized": queryClient.clear() and navigate to the login page.
-setHttpErrorHandler((error) => {
-  toast.error(error.message, { id: error.code });
+// Errors are not shown globally: call getErrorMessage(error) (shared/lib/http/error) in the catch block that handles them.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+  },
 });
+const router = createAppRouter(queryClient);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

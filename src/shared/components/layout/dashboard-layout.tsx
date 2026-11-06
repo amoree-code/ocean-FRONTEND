@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { SidebarInset, SidebarProvider } from '@/shared/components/ui/sidebar';
 import { AppSidebar } from './app-sidebar';
 import { mainScrollId } from './main-scroll';
+import type { NavUserData } from './nav-user';
 import { SiteHeader } from './site-header';
 
 const layoutVars = {
@@ -16,16 +17,23 @@ const sidebarDefaultOpen = () => !document.cookie.split('; ').includes('sidebar_
 // and a flush (margin-free) SidebarInset for the page. App shell: the window never scrolls,
 // only the SidebarInset does, so the header and the fixed sidebar never drift from the page
 // (including the macOS overscroll bounce).
-export function DashboardLayout({ children }: { children: ReactNode }) {
+export function DashboardLayout({
+  user,
+  children,
+}: {
+  /** Shown as the user widget at the bottom of the sidebar. Omit it to hide the widget. */
+  user?: NavUserData;
+  children: ReactNode;
+}) {
   return (
     <SidebarProvider
       className="h-svh flex-col overflow-hidden"
       style={layoutVars}
       defaultOpen={sidebarDefaultOpen()}
     >
-      <SiteHeader />
+      <SiteHeader />{' '}
       <div className="flex min-h-0 flex-1">
-        <AppSidebar />
+        <AppSidebar user={user} />
         <SidebarInset
           id={mainScrollId}
           data-scroll-restoration-id={mainScrollId}
