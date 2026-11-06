@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { SidebarInset, SidebarProvider } from '@/shared/components/ui/sidebar';
-import type { User } from '@/shared/lib/user/user.types';
 import { AppSidebar } from './app-sidebar';
 import { mainScrollId } from './main-scroll';
+import type { NavUserData } from './nav-user';
 import { SiteHeader } from './site-header';
 
 const layoutVars = {
@@ -19,11 +19,10 @@ const sidebarDefaultOpen = () => !document.cookie.split('; ').includes('sidebar_
 // (including the macOS overscroll bounce).
 export function DashboardLayout({
   user,
-  onLogout,
   children,
 }: {
-  user: User;
-  onLogout: () => void;
+  /** Shown as the user widget at the bottom of the sidebar. Omit it to hide the widget. */
+  user?: NavUserData;
   children: ReactNode;
 }) {
   return (
@@ -32,9 +31,9 @@ export function DashboardLayout({
       style={layoutVars}
       defaultOpen={sidebarDefaultOpen()}
     >
-      <SiteHeader />
+      <SiteHeader />{' '}
       <div className="flex min-h-0 flex-1">
-        <AppSidebar user={user} onLogout={onLogout} />
+        <AppSidebar user={user} />
         <SidebarInset
           id={mainScrollId}
           data-scroll-restoration-id={mainScrollId}

@@ -5,11 +5,7 @@
       "**",
       "!**/routeTree.gen.ts",
       "!dist",
-      "!coverage",
-      "!playwright-report",
-      "!test-results",
       "!.claude/worktrees",
-      "!public/mockServiceWorker.js",
       "!src/shared/components/ui",
       "!src/shared/hooks/use-mobile.ts"
     ]

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
+import type { ParseKeys } from 'i18next';
 import type { LucideIcon } from 'lucide-react';
 import { ErrorView } from '@/shared/components/feedback/error-view';
 import { NotFound } from '@/shared/components/feedback/not-found';
@@ -25,11 +26,10 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }
-  // A page declares its navigation entry and allowed roles here, once.
+  // A page declares its navigation entry here, once.
   interface StaticDataRouteOption {
-    nav?: { labelKey: string; icon: LucideIcon; order?: number };
-    roles?: readonly string[];
+    nav?: { label: ParseKeys; icon: LucideIcon; order?: number };
     /** Page title (translation key) for routes that are not in the sidebar, e.g. detail pages. */
-    titleKey?: string;
+    title?: ParseKeys;
   }
 }

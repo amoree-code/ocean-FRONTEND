@@ -103,7 +103,6 @@ import {
 } from '@/shared/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
-import { useT } from '@/shared/i18n/use-t';
 
 // New in v9: declare the features this table uses — anything you don't
 // register is tree-shaken out of the bundle.
@@ -132,7 +131,6 @@ export const schema = z.object({
 
 // Create a separate component for the drag handle
 function DragHandle({ id }: { id: number }) {
-  const t = useT('home');
   const { attributes, listeners } = useSortable({
     id,
   });
@@ -146,13 +144,12 @@ function DragHandle({ id }: { id: number }) {
       className="size-7 text-muted-foreground hover:bg-transparent"
     >
       <GripVerticalIcon className="size-3 text-muted-foreground" />
-      <span className="sr-only">{t('table.dragToReorder')}</span>
+      <span className="sr-only">Drag to reorder</span>
     </Button>
   );
 }
 
 function useDocumentColumns() {
-  const t = useT('home');
   return React.useMemo(
     () =>
       columnHelper.columns([
@@ -171,7 +168,7 @@ function useDocumentColumns() {
                   (table.getIsSomePageRowsSelected() && 'indeterminate')
                 }
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                aria-label={t('table.selectAll')}
+                aria-label="Select all"
               />
             </div>
           ),
@@ -180,7 +177,7 @@ function useDocumentColumns() {
               <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label={t('table.selectRow')}
+                aria-label="Select row"
               />
             </div>
           ),
@@ -188,14 +185,14 @@ function useDocumentColumns() {
           enableHiding: false,
         }),
         columnHelper.accessor('header', {
-          header: t('table.header'),
+          header: 'Header',
           cell: ({ row }) => {
             return <TableCellViewer item={row.original} />;
           },
           enableHiding: false,
         }),
         columnHelper.accessor('type', {
-          header: t('table.sectionType'),
+          header: 'Section Type',
           cell: ({ row }) => (
             <div className="w-32">
               <Badge variant="outline" className="px-1.5 text-muted-foreground">
@@ -205,7 +202,7 @@ function useDocumentColumns() {
           ),
         }),
         columnHelper.accessor('status', {
-          header: t('table.status'),
+          header: 'Status',
           cell: ({ row }) => (
             <Badge variant="outline" className="px-1.5 text-muted-foreground">
               {row.original.status === 'Done' ? (
@@ -218,20 +215,20 @@ function useDocumentColumns() {
           ),
         }),
         columnHelper.accessor('target', {
-          header: () => <div className="w-full text-end">{t('table.target')}</div>,
+          header: () => <div className="w-full text-end">Target</div>,
           cell: ({ row }) => (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 toast.promise(new Promise((resolve) => setTimeout(resolve, 1000)), {
-                  loading: t('table.saving', { name: row.original.header }),
-                  success: t('table.done'),
-                  error: t('table.error'),
+                  loading: `Saving ${row.original.header}`,
+                  success: 'Done',
+                  error: 'Error',
                 });
               }}
             >
               <Label htmlFor={`${row.original.id}-target`} className="sr-only">
-                {t('table.target')}
+                Target
               </Label>
               <Input
                 className="h-8 w-16 border-transparent bg-transparent text-end shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
@@ -242,20 +239,20 @@ function useDocumentColumns() {
           ),
         }),
         columnHelper.accessor('limit', {
-          header: () => <div className="w-full text-end">{t('table.limit')}</div>,
+          header: () => <div className="w-full text-end">Limit</div>,
           cell: ({ row }) => (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 toast.promise(new Promise((resolve) => setTimeout(resolve, 1000)), {
-                  loading: t('table.saving', { name: row.original.header }),
-                  success: t('table.done'),
-                  error: t('table.error'),
+                  loading: `Saving ${row.original.header}`,
+                  success: 'Done',
+                  error: 'Error',
                 });
               }}
             >
               <Label htmlFor={`${row.original.id}-limit`} className="sr-only">
-                {t('table.limit')}
+                Limit
               </Label>
               <Input
                 className="h-8 w-16 border-transparent bg-transparent text-end shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
@@ -266,7 +263,7 @@ function useDocumentColumns() {
           ),
         }),
         columnHelper.accessor('reviewer', {
-          header: t('table.reviewer'),
+          header: 'Reviewer',
           cell: ({ row }) => {
             const isAssigned = row.original.reviewer !== 'Assign reviewer';
 
@@ -277,7 +274,7 @@ function useDocumentColumns() {
             return (
               <>
                 <Label htmlFor={`${row.original.id}-reviewer`} className="sr-only">
-                  {t('table.reviewer')}
+                  Reviewer
                 </Label>
                 <Select>
                   <SelectTrigger
@@ -285,7 +282,7 @@ function useDocumentColumns() {
                     size="sm"
                     id={`${row.original.id}-reviewer`}
                   >
-                    <SelectValue placeholder={t('table.assignReviewer')} />
+                    <SelectValue placeholder="Assign reviewer" />
                   </SelectTrigger>
                   <SelectContent align="end">
                     <SelectGroup>
@@ -309,21 +306,21 @@ function useDocumentColumns() {
                   size="icon"
                 >
                   <EllipsisVerticalIcon />
-                  <span className="sr-only">{t('table.openMenu')}</span>
+                  <span className="sr-only">Open menu</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-32">
-                <DropdownMenuItem>{t('table.edit')}</DropdownMenuItem>
-                <DropdownMenuItem>{t('table.makeCopy')}</DropdownMenuItem>
-                <DropdownMenuItem>{t('table.favorite')}</DropdownMenuItem>
+                <DropdownMenuItem>Edit</DropdownMenuItem>
+                <DropdownMenuItem>Make a copy</DropdownMenuItem>
+                <DropdownMenuItem>Favorite</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive">{t('table.delete')}</DropdownMenuItem>
+                <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ),
         }),
       ]),
-    [t],
+    [],
   );
 }
 
@@ -353,7 +350,6 @@ function DraggableRow({ row }: { row: Row<typeof features, z.infer<typeof schema
 }
 
 export function DocumentsTable({ data: initialData }: { data: z.infer<typeof schema>[] }) {
-  const t = useT('home');
   const columns = useDocumentColumns();
   const [data, setData] = React.useState(() => initialData);
   const [rowSelection, setRowSelection] = React.useState({});
@@ -408,37 +404,37 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
     <Tabs defaultValue="outline" className="w-full flex-col justify-start gap-6">
       <div className="flex items-center justify-between">
         <Label htmlFor="view-selector" className="sr-only">
-          {t('table.view')}
+          View
         </Label>
         <Select defaultValue="outline">
           <SelectTrigger className="flex w-fit @4xl/main:hidden" size="sm" id="view-selector">
-            <SelectValue placeholder={t('table.selectView')} />
+            <SelectValue placeholder="Select a view" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="outline">{t('table.outline')}</SelectItem>
-              <SelectItem value="past-performance">{t('table.pastPerformance')}</SelectItem>
-              <SelectItem value="key-personnel">{t('table.keyPersonnel')}</SelectItem>
-              <SelectItem value="focus-documents">{t('table.focusDocuments')}</SelectItem>
+              <SelectItem value="outline">Outline</SelectItem>
+              <SelectItem value="past-performance">Past Performance</SelectItem>
+              <SelectItem value="key-personnel">Key Personnel</SelectItem>
+              <SelectItem value="focus-documents">Focus Documents</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
         <TabsList className="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @4xl/main:flex">
-          <TabsTrigger value="outline">{t('table.outline')}</TabsTrigger>
+          <TabsTrigger value="outline">Outline</TabsTrigger>
           <TabsTrigger value="past-performance">
-            {t('table.pastPerformance')} <Badge variant="secondary">3</Badge>
+            Past Performance <Badge variant="secondary">3</Badge>
           </TabsTrigger>
           <TabsTrigger value="key-personnel">
-            {t('table.keyPersonnel')} <Badge variant="secondary">2</Badge>
+            Key Personnel <Badge variant="secondary">2</Badge>
           </TabsTrigger>
-          <TabsTrigger value="focus-documents">{t('table.focusDocuments')}</TabsTrigger>
+          <TabsTrigger value="focus-documents">Focus Documents</TabsTrigger>
         </TabsList>
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
                 <Columns3Icon data-icon="inline-start" />
-                {t('table.columns')}
+                Columns
                 <ChevronDownIcon data-icon="inline-end" />
               </Button>
             </DropdownMenuTrigger>
@@ -462,7 +458,7 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
           </DropdownMenu>
           <Button variant="outline" size="sm">
             <PlusIcon />
-            <span className="hidden lg:inline">{t('table.addSection')}</span>
+            <span className="hidden lg:inline">Add Section</span>
           </Button>
         </div>
       </div>
@@ -499,7 +495,7 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
                 ) : (
                   <TableRow>
                     <TableCell colSpan={columns.length} className="h-24 text-center">
-                      {t('table.noResults')}
+                      No results.
                     </TableCell>
                   </TableRow>
                 )}
@@ -509,15 +505,12 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
         </div>
         <div className="flex items-center justify-between">
           <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-            {t('table.rowsSelected', {
-              selected: table.getFilteredSelectedRowModel().rows.length,
-              total: table.getFilteredRowModel().rows.length,
-            })}
+            {`${table.getFilteredSelectedRowModel().rows.length} of ${table.getFilteredRowModel().rows.length} row(s) selected.`}
           </div>
           <div className="flex w-full items-center gap-8 lg:w-fit">
             <div className="hidden items-center gap-2 lg:flex">
               <Label htmlFor="rows-per-page" className="text-sm font-medium">
-                {t('table.rowsPerPage')}
+                Rows per page
               </Label>
               <Select
                 value={`${table.state.pagination.pageSize}`}
@@ -540,10 +533,7 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
               </Select>
             </div>
             <div className="flex w-fit items-center justify-center text-sm font-medium">
-              {t('table.pageOf', {
-                page: table.state.pagination.pageIndex + 1,
-                count: table.getPageCount(),
-              })}
+              {`Page ${table.state.pagination.pageIndex + 1} of ${table.getPageCount()}`}
             </div>
             <div className="ms-auto flex items-center gap-2 lg:ms-0">
               <Button
@@ -552,8 +542,8 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">{t('table.firstPage')}</span>
-                <ChevronsLeftIcon className="rtl:rotate-180" />
+                <span className="sr-only">Go to first page</span>
+                <ChevronsLeftIcon />
               </Button>
               <Button
                 variant="outline"
@@ -562,8 +552,8 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">{t('table.previousPage')}</span>
-                <ChevronLeftIcon className="rtl:rotate-180" />
+                <span className="sr-only">Go to previous page</span>
+                <ChevronLeftIcon />
               </Button>
               <Button
                 variant="outline"
@@ -572,8 +562,8 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">{t('table.nextPage')}</span>
-                <ChevronRightIcon className="rtl:rotate-180" />
+                <span className="sr-only">Go to next page</span>
+                <ChevronRightIcon />
               </Button>
               <Button
                 variant="outline"
@@ -582,8 +572,8 @@ export function DocumentsTable({ data: initialData }: { data: z.infer<typeof sch
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">{t('table.lastPage')}</span>
-                <ChevronsRightIcon className="rtl:rotate-180" />
+                <span className="sr-only">Go to last page</span>
+                <ChevronsRightIcon />
               </Button>
             </div>
           </div>
@@ -612,10 +602,9 @@ const chartData = [
 ];
 
 function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
-  const t = useT('home');
   const chartConfig = {
-    desktop: { label: t('chart.desktop'), color: 'var(--primary)' },
-    mobile: { label: t('chart.mobile'), color: 'var(--primary)' },
+    desktop: { label: 'Desktop', color: 'var(--primary)' },
+    mobile: { label: 'Mobile', color: 'var(--primary)' },
   } satisfies ChartConfig;
   const isMobile = useIsMobile();
 
@@ -629,9 +618,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
       <DrawerContent>
         <DrawerHeader className="gap-1">
           <DrawerTitle>{item.header}</DrawerTitle>
-          <DrawerDescription>
-            {t('chart.totalFor', { range: t('chart.range.90d') })}
-          </DrawerDescription>
+          <DrawerDescription>Total for the last 3 months</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
           {!isMobile && (
@@ -676,24 +663,27 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
               <Separator />
               <div className="grid gap-2">
                 <div className="flex gap-2 leading-none font-medium">
-                  {t('table.trendingUp')} <TrendingUpIcon className="size-4" />
+                  Trending up by 5.2% this month <TrendingUpIcon className="size-4" />
                 </div>
-                <div className="text-muted-foreground">{t('table.trendNote')}</div>
+                <div className="text-muted-foreground">
+                  Showing total visitors for the last 6 months. This is just some random text to
+                  test the layout. It spans multiple lines and should wrap around.
+                </div>
               </div>
               <Separator />
             </>
           )}
           <form className="flex flex-col gap-4">
             <div className="flex flex-col gap-3">
-              <Label htmlFor="header">{t('table.header')}</Label>
+              <Label htmlFor="header">Header</Label>
               <Input id="header" defaultValue={item.header} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
-                <Label htmlFor="type">{t('table.type')}</Label>
+                <Label htmlFor="type">Type</Label>
                 <Select defaultValue={item.type}>
                   <SelectTrigger id="type" className="w-full">
-                    <SelectValue placeholder={t('table.selectType')} />
+                    <SelectValue placeholder="Select a type" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -710,10 +700,10 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                 </Select>
               </div>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="status">{t('table.status')}</Label>
+                <Label htmlFor="status">Status</Label>
                 <Select defaultValue={item.status}>
                   <SelectTrigger id="status" className="w-full">
-                    <SelectValue placeholder={t('table.selectStatus')} />
+                    <SelectValue placeholder="Select a status" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -727,19 +717,19 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
-                <Label htmlFor="target">{t('table.target')}</Label>
+                <Label htmlFor="target">Target</Label>
                 <Input id="target" defaultValue={item.target} />
               </div>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="limit">{t('table.limit')}</Label>
+                <Label htmlFor="limit">Limit</Label>
                 <Input id="limit" defaultValue={item.limit} />
               </div>
             </div>
             <div className="flex flex-col gap-3">
-              <Label htmlFor="reviewer">{t('table.reviewer')}</Label>
+              <Label htmlFor="reviewer">Reviewer</Label>
               <Select defaultValue={item.reviewer}>
                 <SelectTrigger id="reviewer" className="w-full">
-                  <SelectValue placeholder={t('table.selectReviewer')} />
+                  <SelectValue placeholder="Select a reviewer" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -753,9 +743,9 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           </form>
         </div>
         <DrawerFooter>
-          <Button>{t('table.submit')}</Button>
+          <Button>Submit</Button>
           <DrawerClose asChild>
-            <Button variant="outline">{t('table.done')}</Button>
+            <Button variant="outline">Done</Button>
           </DrawerClose>
         </DrawerFooter>
       </DrawerContent>

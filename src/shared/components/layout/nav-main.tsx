@@ -1,5 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
+import { useLocale } from '@/app/providers/locale-provider';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,7 +9,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/shared/components/ui/sidebar';
-import { useLocale } from '@/shared/i18n/use-locale';
 
 export interface NavItem {
   to: string;
@@ -19,17 +19,18 @@ export interface NavItem {
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
 
 /** `/items` is active on `/items` and `/items/42`, never on `/items-archive`. */
-export const isNavActive = (pathname: string, to: string) => {
+const isNavActive = (pathname: string, to: string) => {
   const current = trimSlash(pathname);
   const target = trimSlash(to);
   return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`);
 };
 
 export function NavMain({ items }: { items: NavItem[] }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const { isMobile, setOpenMobile } = useSidebar();
   const { dir } = useLocale();
-  const tooltipSide = dir === 'rtl' ? 'left' : 'right';
 
   return (
     <SidebarGroup className="p-3 group-data-[collapsible=icon]:p-2">
@@ -40,7 +41,10 @@ export function NavMain({ items }: { items: NavItem[] }) {
               <SidebarMenuButton
                 asChild
                 isActive={isNavActive(pathname, to)}
-                tooltip={{ children: label, side: tooltipSide }}
+                tooltip={{
+                  children: label,
+                  side: dir === 'rtl' ? 'left' : 'right',
+                }}
               >
                 <Link to={to} onClick={() => isMobile && setOpenMobile(false)}>
                   <Icon />

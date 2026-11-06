@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
+import { useLocale } from '@/app/providers/locale-provider';
 import {
   Card,
   CardAction,
@@ -23,8 +24,6 @@ import {
 } from '@/shared/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
-import { useLocale } from '@/shared/i18n/use-locale';
-import { useT } from '@/shared/i18n/use-t';
 
 const chartData = [
   { date: '2024-04-01', desktop: 222, mobile: 150 },
@@ -121,16 +120,18 @@ const chartData = [
 ];
 
 export function ChartAreaInteractive() {
-  const t = useT('home');
-  const { locale } = useLocale();
   const isMobile = useIsMobile();
+  const { locale } = useLocale();
   const chartConfig = {
-    visitors: { label: t('chart.visitors') },
-    desktop: { label: t('chart.desktop'), color: 'var(--primary)' },
-    mobile: { label: t('chart.mobile'), color: 'var(--primary)' },
+    visitors: { label: 'Visitors' },
+    desktop: { label: 'Desktop', color: 'var(--primary)' },
+    mobile: { label: 'Mobile', color: 'var(--primary)' },
   } satisfies ChartConfig;
   const formatDay = (value: string) =>
-    new Date(value).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+    new Date(value).toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+    });
   const [timeRange, setTimeRange] = React.useState('90d');
 
   React.useEffect(() => {
@@ -156,12 +157,10 @@ export function ChartAreaInteractive() {
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>{t('chart.title')}</CardTitle>
+        <CardTitle>Total Visitors</CardTitle>
         <CardDescription>
-          <span className="hidden @[540px]/card:block">
-            {t('chart.totalFor', { range: t('chart.range.90d') })}
-          </span>
-          <span className="@[540px]/card:hidden">{t('chart.range.90d')}</span>
+          <span className="hidden @[540px]/card:block">Total for the last 3 months</span>
+          <span className="@[540px]/card:hidden">Last 3 months</span>
         </CardDescription>
         <CardAction>
           <ToggleGroup
@@ -171,27 +170,27 @@ export function ChartAreaInteractive() {
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
           >
-            <ToggleGroupItem value="90d">{t('chart.range.90d')}</ToggleGroupItem>
-            <ToggleGroupItem value="30d">{t('chart.range.30d')}</ToggleGroupItem>
-            <ToggleGroupItem value="7d">{t('chart.range.7d')}</ToggleGroupItem>
+            <ToggleGroupItem value="90d">Last 3 months</ToggleGroupItem>
+            <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
+            <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
           </ToggleGroup>
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
-              aria-label={t('chart.range.label')}
+              aria-label="Select a range"
             >
-              <SelectValue placeholder={t('chart.range.90d')} />
+              <SelectValue placeholder="Last 3 months" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="90d" className="rounded-lg">
-                {t('chart.range.90d')}
+                Last 3 months
               </SelectItem>
               <SelectItem value="30d" className="rounded-lg">
-                {t('chart.range.30d')}
+                Last 30 days
               </SelectItem>
               <SelectItem value="7d" className="rounded-lg">
-                {t('chart.range.7d')}
+                Last 7 days
               </SelectItem>
             </SelectContent>
           </Select>

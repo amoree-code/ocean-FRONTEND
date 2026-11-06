@@ -12,7 +12,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'VITE_API_MOCK=true pnpm build && pnpm preview --port 4173',
+    command: 'pnpm build && pnpm preview --port 4173',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

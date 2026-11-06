@@ -1,7 +1,19 @@
 # frontend-template
 
+## 0.2.1
+
+### Patch Changes
+
+- HTTP code is now two files (`http-client.ts` for axios setup, `error.ts` for errors, messages and the global handler). App defaults moved to `app.json`. Added a minimal `LocaleProvider` and `useLocale()` (language, direction, number/date formats) without any translation files.
+
 ## 0.2.0
 
 ### Minor Changes
 
-- 796a242: Sidebar: collapses to an icon rail (with tooltips on the correct side in RTL) instead of disappearing, remembers its collapsed state across reloads, shows a brand header, closes the mobile sheet after navigating, and no longer marks `/items` active on `/items-archive`. Home cards keep the trend badge inside the card for long values. Dashboard is now an app shell: only the main area scrolls, so the header and sidebar never drift from the page (including the macOS overscroll bounce); the router resets and restores that area's scroll.
+- Template no longer ships authentication, i18n or a user/token layer. Added full HTTP error handling: a typed `ApiError`, timeout/network/status mapping, a retry policy, a global error handler and friendly messages. Playwright config is kept for temporary verification (specs are deleted after use).
+
+## 0.1.0
+
+### Minor Changes
+
+- 593ebd6: Template is now neutral: no mock backend, no roles, no tests or scripts, and the dashboard-01 reference home is kept. Rules are split into core rules and optional modules (i18n/RTL, dashboard shell). i18n now has typed keys, on-demand languages and browser-language detection.

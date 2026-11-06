@@ -1,6 +1,7 @@
 import { FlexRender, type RowData, type SortingState, useTable } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useLocale } from '@/app/providers/locale-provider';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import {
   Table,
@@ -10,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/components/ui/table';
-import { useT } from '@/shared/i18n/use-t';
 import type { PaginationState, SortState } from './data-table.types';
 import { DataTablePagination } from './data-table-pagination';
 import { type DataTableColumn, dataTableFeatures } from './table-features';
@@ -33,7 +33,7 @@ export function DataTable<TData extends RowData>({
   onSortChange,
   empty,
 }: DataTableProps<TData>) {
-  const t = useT();
+  const { t } = useLocale();
   const sorting: SortingState = sort ? [sort] : [];
 
   const table = useTable({
@@ -94,7 +94,7 @@ export function DataTable<TData extends RowData>({
             {table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length}>
-                  <EmptyState>{empty ?? t('noResults')}</EmptyState>
+                  <EmptyState>{empty ?? t('common.noResults')}</EmptyState>
                 </TableCell>
               </TableRow>
             ) : (
