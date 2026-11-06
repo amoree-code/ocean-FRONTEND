@@ -19,7 +19,7 @@ export interface NavItem {
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
 
 /** `/items` is active on `/items` and `/items/42`, never on `/items-archive`. */
-export const isNavActive = (pathname: string, to: string) => {
+const isNavActive = (pathname: string, to: string) => {
   const current = trimSlash(pathname);
   const target = trimSlash(to);
   return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`);

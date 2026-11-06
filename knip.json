@@ -1,6 +1,6 @@
 {
-  "entry": ["src/routes/**/*.{ts,tsx}", "e2e/*.spec.ts"],
-  "project": ["src/**/*.{ts,tsx}", "scripts/*.ts", "e2e/*.ts"],
+  "entry": ["src/routes/**/*.{ts,tsx}"],
+  "project": ["src/**/*.{ts,tsx}"],
   "ignore": ["src/shared/components/ui/**"],
   "ignoreDependencies": ["tailwindcss", "shadcn", "tw-animate-css", "@fontsource-variable/geist"]
 }

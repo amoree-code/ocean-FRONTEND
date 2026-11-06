@@ -5,9 +5,6 @@
       "**",
       "!**/routeTree.gen.ts",
       "!dist",
-      "!coverage",
-      "!playwright-report",
-      "!test-results",
       "!.claude/worktrees",
       "!src/shared/components/ui",
       "!src/shared/hooks/use-mobile.ts"

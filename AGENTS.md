@@ -12,7 +12,7 @@ The rules have two layers:
   A project that removes a module (see its "Remove" line) also drops that module's rules from its own copy of this file.
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
-Tailwind v4 + shadcn/ui radix-nova, Vitest, Playwright, Biome, Knip, Changesets.
+Tailwind v4 + shadcn/ui radix-nova, Biome, Knip, Changesets.
 Optional modules add: i18next (en/ar).
 
 ## Workflow for every task
@@ -29,9 +29,8 @@ Optional modules add: i18next (en/ar).
 ## Starting a new project from this template
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
-run `pnpm init:project <package-name> "<App name>" ["<Arabic name>"]` (renames the package, resets version and
-`CHANGELOG.md`, sets the app name), replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`,
-decide which optional modules to keep, then add pages with `pnpm gen:page`.
+rename the package and reset the version and `CHANGELOG.md` by hand, set `appName` in `locales/{en,ar}/common.json` and the title in `index.html`,
+replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, decide which optional modules to keep, then add pages by copying `example-page`.
 Delete the `-home` demo content and `example-page` only after the first real pages exist.
 A project changes tokens and content, not structure.
 
@@ -50,12 +49,12 @@ src/
 │   ├── __root.tsx
 │   ├── _auth/                    # centered auth layout (route.tsx)
 │   │   ├── login/    index.tsx + -components -services -schemas
-│   │   └── register/ index.tsx + -components -services -schemas -tests
+│   │   └── register/ index.tsx + -components -services -schemas
 │   └── _dashboard/               # sidebar-16 layout (route.tsx) + auth guard
 │       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
-│       └── example-page/         # reference page: copy it with `pnpm gen:page`
+│       └── example-page/         # reference page: copy it for a new page
 │           ├── index.tsx  $itemId.tsx
-│           └── -components -services -queries -schemas -types -tests
+│           └── -components -services -queries -schemas -types
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
     │   ├── http/    http-client, auth-interceptor, refresh-token, api-config, normalize-*
@@ -68,20 +67,19 @@ src/
     │   ├── ui/                   # shadcn, generated
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
     │   ├── layout/               # app-sidebar, site-header, nav-*, dashboard-layout, main-scroll, switchers
-    │   ├── feedback/             # not-found, error-view, empty-state
-    ├── hooks/                    # use-mobile (shadcn)
-    └── testing/                  # setup.ts, render.tsx
+    │   └── feedback/             # not-found, error-view, empty-state
+    └── hooks/                    # use-mobile (shadcn)
 ```
 
-Outside `src/`: `scripts/` (`gen-page.ts`, `init-project.ts`), `e2e/` (Playwright), `.changeset/`, `.github/workflows/` (CI, changeset check, release),
+Outside `src/`: `.changeset/`, `.github/workflows/` (CI, changeset check, release),
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
 
 | Need | Place |
 |---|---|
-| New page or route | `src/routes/_dashboard/<page>/` via `pnpm gen:page` (public pages under `_auth`) |
-| Endpoint call, query, mutation, schema, type, test of one page | that page's `-services/-queries/-schemas/-types/-tests` |
+| New page or route | `src/routes/_dashboard/<page>/`, copied from `example-page` (public pages under `_auth`) |
+| Endpoint call, query, mutation, schema, type of one page | that page's `-services/-queries/-schemas/-types` |
 | Backend shape or auth change | `src/shared/lib/` only |
 | Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
 | Base UI component | shadcn into `src/shared/components/ui` |
@@ -94,7 +92,7 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 
 ## Core architecture rules
 
-- **Page ownership.** A page lives in `src/routes/<layout>/<page>/` and owns `-components/ -services/ -queries/ -schemas/ -types/ -tests/`.
+- **Page ownership.** A page lives in `src/routes/<layout>/<page>/` and owns `-components/ -services/ -queries/ -schemas/ -types/`.
   Folders and files prefixed with `-` are not routes. A page never imports from another page.
 - **Shared admission.** Move code to `src/shared` only when two real pages use it, it has no page knowledge, and one clear name.
   No `helpers.ts` / `utils.ts` dumping grounds.
@@ -105,7 +103,8 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 - **Backend adaptation lives only in `src/shared/lib/`:** `http/api-config.ts`, `normalize-pagination.ts`, `normalize-error.ts`,
   `user/normalize-user.ts`, `tokens/token-store.ts`. Do not reshape backend data inside pages.
 - **Errors.** Never show raw backend messages. Use `errorMessageKey(error)` and show a project-owned message for it.
-- **New page:** `pnpm gen:page <plural> [singular]`, then edit services/types/translations. Do not copy folders by hand.
+- **New page:** copy `example-page` to `src/routes/_dashboard/<page>/`, rename its nouns (folders, files, identifiers, route path, translation namespace and keys),
+  then edit services/types/translations and run `pnpm typecheck`. Do not invent another layout.
 
 ## Core UI rules
 
@@ -132,11 +131,11 @@ Each module is on by default. Keep it, or remove it with the "Remove" steps, and
   A new namespace is added in `locales/{en,ar}/<ns>.json` and in `i18n/i18next.d.ts`.
   Keys known only at runtime (route `labelKey`/`titleKey` are typed `TranslationKey`; zod messages are plain strings) go through `useKeyT()`.
   Zod messages are `namespace:key` strings resolved by the form.
-- **Complete languages.** `locales.test.ts` fails when a language is missing a key or a file that another language has.
+- **Complete languages.** Add every key to all languages together; nothing checks this automatically, so compare the files when you change one.
 - **Loading.** Languages load on demand (`initI18n()` before the first render, `changeLocale()` when switching); the first language is the saved choice,
   then the browser's language, then English. Add a language in `locale-config.ts` plus one folder of JSON files.
 - **Verify** UI in `en` and `ar` (set `localStorage.locale`).
-- **Remove:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`, remove `initI18n` from `main.tsx` and `src/shared/testing/setup.ts`,
+- **Remove:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`, remove `initI18n` from `main.tsx`,
   remove `i18next`/`react-i18next`, replace `useT` calls with plain text, and delete the locale switcher. Then the RTL and text rules above no longer apply.
 
 ### Module: dashboard shell (`routes/_dashboard/route.tsx`, `shared/components/layout`)
@@ -157,7 +156,7 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 ## Generated or protected files
 
 Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.yaml`, `CHANGELOG.md`
-(written by Changesets; only `pnpm init:project` resets it), and `src/shared/components/ui/*` (shadcn vendor code; wrap it instead).
+(written by Changesets), and `src/shared/components/ui/*` (shadcn vendor code; wrap it instead).
 Never put secrets in files; `.env` holds only the variables listed in `.env.example` (report key names, never values).
 
 ## Changesets and pull requests
@@ -173,12 +172,11 @@ Never put secrets in files; `.env` holds only the variables listed in `.env.exam
 Run from the repo root and report each result separately, including what you did **not** run:
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm knip && pnpm size
-pnpm e2e        # Playwright, desktop + mobile
+pnpm typecheck && pnpm lint && pnpm build && pnpm knip && pnpm size
 ```
 
 A UI change is verified only after looking at it in the browser (desktop and mobile, light and dark, plus `en` and `ar`/RTL while the i18n module is kept) and saying which of those you checked.
-Add or update a unit test for every new schema, service, guard or pure function. Every pull request needs a changeset (see above).
+The template ships no automated tests; a project that adds a test runner adds its command here. Every pull request needs a changeset (see above).
 
 ## Working rules
 

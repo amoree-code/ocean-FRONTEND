@@ -2,7 +2,7 @@ import type { TokenStore } from './token-store';
 
 const KEY = 'access-token';
 
-export function createMemoryTokens(): TokenStore {
+function createMemoryTokens(): TokenStore {
   let token: string | null = null;
   return {
     get: () => token,

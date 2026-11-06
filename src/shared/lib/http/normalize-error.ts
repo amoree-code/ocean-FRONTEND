@@ -9,7 +9,7 @@ type AppErrorCode =
   | 'server'
   | 'unknown';
 
-export interface AppError {
+interface AppError {
   code: AppErrorCode;
   status?: number;
   /** Field -> message, when the backend reports validation problems. */
@@ -26,7 +26,7 @@ function codeFromStatus(status: number): AppErrorCode {
 }
 
 // Adapt this single function when a backend reports errors in another shape.
-export function normalizeError(error: unknown): AppError {
+function normalizeError(error: unknown): AppError {
   if (isAxiosError(error)) {
     if (!error.response) return { code: 'network' };
     const { status, data } = error.response;

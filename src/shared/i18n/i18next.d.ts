@@ -5,8 +5,8 @@ import type home from './locales/en/home.json';
 import type items from './locales/en/items.json';
 import type navigation from './locales/en/navigation.json';
 
-// English is the source of truth: every key used in code must exist in it. The parity test
-// (locales.test.ts) keeps the other languages in step. A new namespace is added here; i18n.ts discovers the JSON files by itself.
+// English is the source of truth: every key used in code must exist in it. Keep the other
+// languages in step by hand. A new namespace is added here; i18n.ts discovers the JSON files by itself.
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';

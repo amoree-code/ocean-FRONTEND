@@ -5,7 +5,7 @@ standard design system. It ships with optional modules (English/Arabic with RTL,
 that a project keeps or removes. It is set up so that both people and AI agents can build on it the same way.
 
 React 19 · Vite · TypeScript (strict) · TanStack Router / Query / Table · React Hook Form + Zod ·
-Tailwind v4 + shadcn/ui · i18next · Vitest · Playwright · Biome · Knip · Changesets
+Tailwind v4 + shadcn/ui · i18next · Biome · Knip · Changesets
 
 ## Philosophy
 
@@ -15,7 +15,7 @@ Tailwind v4 + shadcn/ui · i18next · Vitest · Playwright · Biome · Knip · C
    routing, data and tables, React Hook Form for forms. No other UI library, no global store, no second router.
 3. **Backend-agnostic by design.** Pages never know the backend's shape. All adaptation (auth, pagination,
    errors, user, token storage) lives in a few adapters in `src/shared/lib/`. Switching backends means editing those files, not pages.
-4. **A page owns its code.** Each page's components, services, queries, schemas, types and tests live next to it.
+4. **A page owns its code.** Each page's components, services, queries, schemas, and types live next to it.
    Code moves to `shared/` only when two real pages need it. Nothing gets dumped in `utils/`.
 5. **i18n and RTL are a module, on by default.** While it is kept, Arabic is a first-class language: logical CSS only,
    every string in a translation file, numbers and dates formatted for the active locale. A project that does not need it removes it.
@@ -23,7 +23,7 @@ Tailwind v4 + shadcn/ui · i18next · Vitest · Playwright · Biome · Knip · C
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
 8. **Delete freely.** i18n, the demo home and the example page can each be removed without breaking the rest.
-9. **Verified, not assumed.** Type checks, lint, unit and end-to-end tests, a dead-code check and a bundle-size budget
+9. **Verified, not assumed.** Type checks, lint, a dead-code check and a bundle-size budget
    gate every change. Changesets record every change.
 10. **Ready for AI.** [AGENTS.md](AGENTS.md) holds the rules every AI agent follows here, so AI-written code matches
     hand-written code.
@@ -51,12 +51,9 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | Command | Purpose |
 |---|---|
 | `pnpm dev` · `pnpm build` · `pnpm preview` | develop · production build · serve the build |
-| `pnpm typecheck` · `pnpm lint` · `pnpm test` | read-only checks (`pnpm lint:fix` writes) |
-| `pnpm e2e` | Playwright smoke suite (desktop + mobile) |
+| `pnpm typecheck` · `pnpm lint` | read-only checks (`pnpm lint:fix` writes) |
 | `pnpm knip` · `pnpm size` | dead code · bundle budget |
 | `pnpm ci` | everything CI runs, in order |
-| `pnpm gen:page <plural> [singular]` | new page generated from `example-page` |
-| `pnpm init:project <name> "<App name>" ["<اسم>"]` | rename the package, reset version and changelog, set the app name |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
@@ -64,12 +61,12 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 On GitHub: Settings → General → tick **Template repository**, then **Use this template** creates a clean copy with no history.
 Without GitHub, copy the folder without `.git`.
 
-1. Run `pnpm install`, then `pnpm init:project <package-name> "<App name>" ["<Arabic name>"]`. It renames the package,
-   sets the version to `0.1.0`, resets `CHANGELOG.md`, and sets the app name in the translations and `index.html`.
+1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set `appName`
+   in `src/shared/i18n/locales/{en,ar}/common.json` and the title in `index.html`.
 2. Replace the brand icon in `src/shared/components/layout/app-sidebar.tsx` with the project logo.
 3. Adjust theme tokens in `src/app/styles/tokens.css` and layout tokens in `src/app/styles/layout.css`.
 4. Decide which modules to keep (below).
-5. Add pages with `pnpm gen:page <name>`. Replace the reference home (shadcn `dashboard-01`, adapted in `routes/_dashboard/-home/`) with the project's own widgets, and delete `example-page` once you no longer need it. The home was added with `npx shadcn@latest add dashboard-01`, then translated and moved to follow the rules; do not re-run that command, it writes files outside the folder structure.
+5. Add pages by copying `routes/_dashboard/example-page` and renaming it. Replace the reference home (shadcn `dashboard-01`, adapted in `routes/_dashboard/-home/`) with the project's own widgets, and delete `example-page` once you no longer need it. The home was added with `npx shadcn@latest add dashboard-01`, then translated and moved to follow the rules; do not re-run that command, it writes files outside the folder structure.
 6. Copy `.env.example` to `.env`, then connect the backend (below).
 
 ## Optional modules
@@ -91,7 +88,7 @@ after removing one, delete its section from your copy of `AGENTS.md`.
 Roles, permissions and mock backends are not part of the template: every project defines its own.
 
 **Remove i18n:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`,
-remove `initI18n` from `main.tsx` and the test setup, remove `i18next`/`react-i18next`, and replace `useT` calls with plain text.
+remove `initI18n` from `main.tsx`, remove `i18next`/`react-i18next`, and replace `useT` calls with plain text.
 **Remove a page:** delete `src/routes/_dashboard/<page>` and its `shared/i18n/locales/*/<page>.json`, then run `pnpm typecheck`.
 
 ## Changes and releases

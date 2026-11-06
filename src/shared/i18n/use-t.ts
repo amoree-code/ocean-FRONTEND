@@ -12,8 +12,7 @@ export function useT<const N extends Namespace = DefaultNamespace>(namespace?: N
 }
 
 /**
- * For keys only known at runtime: route titles, zod messages. Pass a `TranslationKey` where you can;
- * the test in locales.test.ts keeps every language complete.
+ * For keys only known at runtime: route titles, zod messages. Pass a `TranslationKey` where you can.
  */
 export function useKeyT() {
   const { t } = useTranslation();
