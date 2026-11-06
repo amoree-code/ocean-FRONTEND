@@ -32,7 +32,7 @@ When asked to start a project, follow the "Start a new project" checklist in REA
 run `pnpm init:project <package-name> "<App name>" ["<Arabic name>"]` (renames the package, resets version and
 `CHANGELOG.md`, sets the app name), replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`,
 decide which optional modules to keep, set `roles.ts` if roles stay, then add pages with `pnpm gen:page`.
-Delete the placeholder home content and `example-page` only after the first real pages exist.
+Delete the `-home` demo content and `example-page` only after the first real pages exist.
 A project changes tokens and content, not structure.
 
 ## Folder structure (do not deviate)
@@ -52,7 +52,7 @@ src/
 │   │   ├── login/    index.tsx + -components -services -schemas
 │   │   └── register/ index.tsx + -components -services -schemas -tests
 │   └── _dashboard/               # sidebar-16 layout (route.tsx) + auth guard
-│       ├── index.tsx             # placeholder home: replace with the project's widgets
+│       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
 │       ├── forbidden.tsx
 │       └── example-page/         # reference page: copy it with `pnpm gen:page`
 │           ├── index.tsx  $itemId.tsx

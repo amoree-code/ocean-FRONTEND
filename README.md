@@ -22,7 +22,7 @@ Tailwind v4 + shadcn/ui · i18next · MSW · Vitest · Playwright · Biome · Kn
 6. **Every state is designed.** Loading, empty, error and access-denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
-8. **Delete freely.** Mocks, i18n, roles, the placeholder home and the example page can each be removed without breaking the rest.
+8. **Delete freely.** Mocks, i18n, roles, the demo home and the example page can each be removed without breaking the rest.
 9. **Verified, not assumed.** Type checks, lint, unit and end-to-end tests, a dead-code check and a bundle-size budget
    gate every change. Changesets record every change.
 10. **Ready for AI.** [AGENTS.md](AGENTS.md) holds the rules every AI agent follows here, so AI-written code matches
@@ -70,7 +70,7 @@ Without GitHub, copy the folder without `.git`.
 2. Replace the brand icon in `src/shared/components/layout/app-sidebar.tsx` with the project logo.
 3. Adjust theme tokens in `src/app/styles/tokens.css` and layout tokens in `src/app/styles/layout.css`.
 4. Decide which modules to keep (below). Set the role names in `src/app/config/roles.ts` if roles stay.
-5. Add pages with `pnpm gen:page <name>`. Replace the placeholder home in `routes/_dashboard/index.tsx`, and delete `example-page` once you no longer need it.
+5. Add pages with `pnpm gen:page <name>`. Replace the reference home (shadcn `dashboard-01`, adapted in `routes/_dashboard/-home/`) with the project's own widgets, and delete `example-page` once you no longer need it. The home was added with `npx shadcn@latest add dashboard-01`, then translated and moved to follow the rules; do not re-run that command, it writes files outside the folder structure.
 6. Copy `.env.example` to `.env`, then connect the backend (below).
 
 ## Optional modules
