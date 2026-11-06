@@ -1,5 +1,13 @@
 # frontend-template
 
+## 0.3.0
+
+### Minor Changes
+
+- 75abd88: `LocaleProvider` is now changeable at runtime: `useLocale()` returns `setLocale()`, the choice is saved in localStorage, any language tag works and the text direction comes from the language.
+- 735f503: English and Arabic through i18next, built into `LocaleProvider`: `useT()`, `useLocale()` with `setLocale()` (saved choice, direction from language), a language switcher in the header, typed translation keys, translated shared UI and API error messages. Translations live in `src/shared/lib/locales/{en,ar}.json`.
+- 2643ba6: Sidebar footer shows a user widget (avatar, name, email). HTTP code is two files: the axios setup and `getErrorMessage()`, with no global error toasts. `LocaleProvider` is initialisation only (`locale`, `dir`). App name comes from `VITE_APP_NAME`; `app.json`, the query folder and the example page are removed.
+
 ## 0.2.1
 
 ### Patch Changes
