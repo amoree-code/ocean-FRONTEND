@@ -2,7 +2,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { Command } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { env } from '@/app/config/env';
-import { useLocale } from '@/app/providers/locale-provider';
+import { useLocale, useT } from '@/app/providers/locale-provider';
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +21,7 @@ export function AppSidebar({
   user,
   ...props
 }: Omit<ComponentProps<typeof Sidebar>, 'side'> & { user?: NavUserData }) {
+  const t = useT();
   const { dir } = useLocale();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -32,7 +33,7 @@ export function AppSidebar({
         ? [
             {
               to: route.fullPath,
-              label: data.nav.label,
+              label: t(data.nav.label),
               icon: data.nav.icon,
               order: data.nav.order ?? 100,
             },

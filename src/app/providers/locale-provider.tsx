@@ -1,29 +1,37 @@
+import i18next from 'i18next';
 import { Direction } from 'radix-ui';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
+import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
+import ar from '@/shared/lib/locales/ar.json';
+import en from '@/shared/lib/locales/en.json';
 
-// The active language and text direction for the whole app, changeable at runtime with setLocale().
-// Any BCP 47 tag works ('en', 'ar', 'fr-CA'...): the direction comes from the language, so there is no list to maintain.
-// The choice is saved in localStorage and restored on the next visit.
+// Language, text direction and translations for the whole app, built on i18next.
+// English and Arabic ship in shared/lib/locales/*.json. Change the language at runtime with setLocale();
+// the choice is saved in localStorage. To add a language: add shared/lib/locales/<code>.json, then list it in `languages` and `resources` below, and in the switcher.
 
 type Dir = 'ltr' | 'rtl';
 
-interface LocaleValue {
-  locale: string;
-  dir: Dir;
-  /** Switch the language now (and remember it). An invalid tag is ignored. */
-  setLocale: (next: string) => void;
-}
-
+const languages = ['en', 'ar']; // one translation file each, in shared/lib/locales
+const defaultLocale = 'en';
 const storageKey = 'locale';
 const rtlLanguages = new Set(['ar', 'ckb', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi']);
+
+// English is the source of truth: t('some.key') is type-checked against en.json.
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    defaultNS: 'translation';
+    resources: { translation: typeof en };
+  }
+}
 
 const directionOf = (locale: string): Dir =>
   rtlLanguages.has(locale.split('-')[0]?.toLowerCase() ?? '') ? 'rtl' : 'ltr';
 
-/** The tag in canonical form, or null when it is not a valid language tag. */
+/** The tag in canonical form ('ar-EG' stays 'ar-EG'), or null when it is invalid or not a supported language. */
 function validTag(tag: unknown): string | null {
   try {
-    return typeof tag === 'string' ? (Intl.getCanonicalLocales(tag)[0] ?? null) : null;
+    const canonical = typeof tag === 'string' ? Intl.getCanonicalLocales(tag)[0] : undefined;
+    return canonical && languages.includes(canonical.split('-')[0] ?? '') ? canonical : null;
   } catch {
     return null;
   }
@@ -37,21 +45,18 @@ function readSaved(): string | null {
   }
 }
 
-const LocaleContext = createContext<LocaleValue>({
-  locale: 'en',
-  dir: 'ltr',
-  setLocale: () => {},
+void i18next.use(initReactI18next).init({
+  resources: { en: { translation: en }, ar: { translation: ar } },
+  lng: readSaved() ?? defaultLocale,
+  fallbackLng: defaultLocale,
+  supportedLngs: languages,
+  nonExplicitSupportedLngs: true, // ar-EG uses ar
+  interpolation: { escapeValue: false },
 });
 
-/** Sets <html lang dir>, flips Radix components for RTL, and provides useLocale(). Starts from the saved choice, else `defaultLocale`. */
-export function LocaleProvider({
-  defaultLocale = 'en',
-  children,
-}: {
-  defaultLocale?: string;
-  children: ReactNode;
-}) {
-  const [locale, setActive] = useState(() => readSaved() ?? validTag(defaultLocale) ?? 'en');
+/** Sets <html lang dir>, flips Radix components for RTL, and provides translations to the app. */
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale().locale;
   const dir = directionOf(locale);
 
   useEffect(() => {
@@ -59,11 +64,22 @@ export function LocaleProvider({
     document.documentElement.dir = dir;
   }, [locale, dir]);
 
-  const value = useMemo<LocaleValue>(
+  return (
+    <I18nextProvider i18n={i18next}>
+      <Direction.Provider dir={dir}>{children}</Direction.Provider>
+    </I18nextProvider>
+  );
+}
+
+/** `{ locale, dir, setLocale }`. `s etLocale('ar')` switches the language everywhere and remembers it; an invalid or unsupported tag is ignored. */
+export function useLocale() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language || defaultLocale;
+  return useMemo(
     () => ({
       locale,
-      dir,
-      setLocale: (next) => {
+      dir: directionOf(locale),
+      setLocale: (next: string) => {
         const tag = validTag(next);
         if (!tag) return;
         try {
@@ -71,20 +87,14 @@ export function LocaleProvider({
         } catch {
           // storage unavailable: the choice just lasts for this session
         }
-        setActive(tag);
+        void i18n.changeLanguage(tag);
       },
     }),
-    [locale, dir],
-  );
-
-  return (
-    <LocaleContext.Provider value={value}>
-      <Direction.Provider dir={dir}>{children}</Direction.Provider>
-    </LocaleContext.Provider>
+    [locale, i18n],
   );
 }
 
-/** `{ locale, dir, setLocale }`. Works without a provider too (English, left-to-right, setLocale does nothing). */
-export function useLocale() {
-  return useContext(LocaleContext);
+/** The translation function: `const t = useT(); t('common.next')`. Keys are type-checked against en.json. */
+export function useT() {
+  return useTranslation().t;
 }

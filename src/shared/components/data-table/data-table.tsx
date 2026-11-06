@@ -1,6 +1,7 @@
 import { FlexRender, type RowData, type SortingState, useTable } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useT } from '@/app/providers/locale-provider';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import {
   Table,
@@ -32,6 +33,7 @@ export function DataTable<TData extends RowData>({
   onSortChange,
   empty,
 }: DataTableProps<TData>) {
+  const t = useT();
   const sorting: SortingState = sort ? [sort] : [];
 
   const table = useTable({
@@ -92,7 +94,7 @@ export function DataTable<TData extends RowData>({
             {table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length}>
-                  <EmptyState>{empty ?? 'No results found.'}</EmptyState>
+                  <EmptyState>{empty ?? t('common.noResults')}</EmptyState>
                 </TableCell>
               </TableRow>
             ) : (

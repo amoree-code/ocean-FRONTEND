@@ -1,6 +1,7 @@
 import { Link, useMatches } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { env } from '@/app/config/env';
+import { useT } from '@/app/providers/locale-provider';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,9 +11,11 @@ import {
 } from '@/shared/components/ui/breadcrumb';
 import { Separator } from '@/shared/components/ui/separator';
 import { SidebarTrigger } from '@/shared/components/ui/sidebar';
+import { LocaleSwitcher } from './locale-switcher';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
+  const t = useT();
   // Page title = the deepest matched route that declares a nav entry.
   const pageTitle = useMatches({
     select: (matches) => {
@@ -22,7 +25,7 @@ export function SiteHeader() {
       return data?.title ?? data?.nav?.label;
     },
   });
-  const title = pageTitle ?? env.VITE_APP_NAME;
+  const title = pageTitle ? t(pageTitle) : env.VITE_APP_NAME;
 
   useEffect(() => {
     document.title = pageTitle ? `${title} · ${env.VITE_APP_NAME}` : title;
@@ -31,7 +34,7 @@ export function SiteHeader() {
   return (
     <header className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
       <div className="flex h-(--header-height) w-full items-center gap-2 px-4">
-        <SidebarTrigger className="-ms-1" aria-label="Toggle sidebar" />
+        <SidebarTrigger className="-ms-1" aria-label={t('common.toggleSidebar')} />
         <Separator
           orientation="vertical"
           className="mx-2 data-vertical:h-4 data-vertical:self-auto"
@@ -43,13 +46,14 @@ export function SiteHeader() {
                 {env.VITE_APP_NAME}
               </Link>
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden sm:block" />
+            <BreadcrumbSeparator className="hidden sm:block rtl:rotate-180" />
             <BreadcrumbItem>
               <BreadcrumbPage>{title}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ms-auto flex items-center gap-2">
+          <LocaleSwitcher />
           <ThemeToggle />
         </div>
       </div>

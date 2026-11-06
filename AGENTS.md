@@ -5,11 +5,11 @@ These rules apply to every AI coding agent working in this template or in a proj
 this file is the rules. Follow them even when a shortcut is possible. If a rule blocks the task, or the user asks for
 something that breaks a rule, stop and ask; do not work around it silently.
 
-The template is deliberately neutral. It ships no authentication, no roles, no translation library, no mock backend and no
-tests: every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
+The template is deliberately neutral. It ships no authentication, no roles, no mock backend and no
+tests (it does ship English and Arabic through i18next): every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
-Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Knip, Changesets.
+Tailwind v4 + shadcn/ui radix-nova, i18next, axios, Playwright (config only), Biome, Knip, Changesets.
 
 ## Workflow for every task
 
@@ -38,7 +38,7 @@ src/
 ├── routeTree.gen.ts              # generated, never edit
 ├── app/                          # app wiring only, no feature code
 │   ├── config/    env.ts (env variables and their defaults)
-│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale)
+│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale, useT)
 │   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
 │   └── styles/    globals.css tokens.css layout.css
 ├── routes/                       # file-based routes; pages own their code
@@ -50,7 +50,8 @@ src/
 │           └── -components -services -queries -schemas -types
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
-    │   └── http/    http-client.ts (axios setup), error.ts (getErrorMessage + the messages)
+    │   ├── http/    http-client.ts (axios setup), error.ts (getErrorMessage)
+    │   └── locales/ en.json, ar.json (all translations, errors included)
     ├── components/
     │   ├── ui/                   # shadcn, generated
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
@@ -88,20 +89,23 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
 - **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
   Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
-- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (error messages).
+- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (which message a failure gets).
   Do not reshape backend data inside pages.
-- **Language and direction** come from `useLocale()` (`{ locale, dir, setLocale }`), provided by `LocaleProvider` in `app/providers/locale-provider.tsx`.
-  The language is changeable at runtime: `setLocale('ar')` updates `<html lang dir>`, Radix and every `useLocale()` reader at once, and is saved in `localStorage`.
-  Any language tag works and the direction comes from the language, so there is no list to maintain. The first language is the saved one, else `defaultLocale` (prop, default `en`).
+- **Languages and text.** English and Arabic ship through i18next, set up inside `LocaleProvider` (`app/providers/locale-provider.tsx`) with the texts in
+  `shared/lib/locales/{en,ar}.json`. Components read text with `const t = useT()` and `t('common.next')`; **no visible text is hardcoded** and every key is added to both files together.
+  Keys are type-checked against `en.json` (English is the source of truth); route `nav.label` / `title` are keys too.
+- **Language and direction** come from `useLocale()` (`{ locale, dir, setLocale }`). `setLocale('ar')` switches everything at once
+  (`<html lang dir>`, Radix, `useT` texts), is saved in `localStorage`, and ignores an unsupported tag. The first language is the saved one, else English.
+  The `LocaleSwitcher` in the header calls it. To add a language: a new `locales/<code>.json`, then list it in `languages` and `resources` in the provider and in the switcher.
   Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
-  The template has no translation files: visible text is plain text until a project adds a translation library.
+- The `-home` demo content (shadcn dashboard-01) is still plain English: translate it when a project keeps it.
 
 ## HTTP errors
 
 Two files in `src/shared/lib/http/`, nothing else:
 
 1. `http-client.ts` is the axios setup (`httpClient`): base URL, timeout, and where a request interceptor for auth would go.
-2. `error.ts` is the handler: `getErrorMessage(error)` returns the message users read, and the `messages` table in the same file is where you define the wording.
+2. `error.ts` is the handler: `getErrorMessage(error)` returns the message users read, and the wording lives in `shared/lib/locales/*.json` under `errors` (both languages).
    **Never show raw backend messages**; always go through `getErrorMessage`.
 
 Where the message is shown: **in the `catch` that handles the error** (a form, a button, a mutation's `onError`) and in the route's `ErrorView` for a failed page load.
@@ -137,11 +141,11 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 
 ## Adding what the template leaves out
 
-The template has no auth, roles, translation library or mocks. When a project needs one, add it in the place that already exists for it, and add its rules to this file:
+The template has no auth, roles or mocks. When a project needs one, add it in the place that already exists for it, and add its rules to this file:
 
 - **Authentication:** token storage and a request interceptor in `src/shared/lib/http/` (or a new `src/shared/lib/auth/`), the 401 reaction in `main.tsx`,
   a guard in the layout route's `beforeLoad`, login pages under a new `routes/_auth/` layout.
-- **Translations:** add the library the project needs (for example i18next) behind `LocaleProvider`/`useLocale`, and keep every visible string out of components from the first commit.
+- **More languages:** see "Languages and text" above.
 - **Mock backend:** MSW in a removable `src/mocks/` folder, never mock flags inside components.
 
 ## Generated or protected files

@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useT } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 import {
   DropdownMenu,
@@ -9,11 +10,12 @@ import {
 } from '@/shared/components/ui/dropdown-menu';
 
 export function ThemeToggle() {
+  const t = useT();
   const { setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Theme">
+        <Button variant="ghost" size="icon" aria-label={t('common.theme')}>
           <Sun className="dark:hidden" />
           <Moon className="hidden dark:block" />
         </Button>
@@ -21,7 +23,7 @@ export function ThemeToggle() {
       <DropdownMenuContent align="end">
         {(['light', 'dark', 'system'] as const).map((value) => (
           <DropdownMenuItem key={value} onSelect={() => setTheme(value)}>
-            <span className="capitalize">{value}</span>
+            {t(`common.${value}`)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
