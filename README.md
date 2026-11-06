@@ -18,7 +18,7 @@ Tailwind v4 + shadcn/ui · i18next · axios · Playwright (config only) · Biome
    Switching backends means editing those files, not pages.
 4. **A page owns its code.** Each page's components, services, queries, schemas, and types live next to it.
    Code moves to `shared/` only when two real pages need it. Nothing gets dumped in `utils/`.
-5. **Add what you need, when you need it.** Auth, roles and mocks are not built in. English and Arabic ship through i18next: `useT()` for text, `useLocale()` for language and direction, `setLocale()` to change them at runtime. AGENTS.md says where each one goes when a project adds it.
+5. **Add what you need, when you need it.** Auth, roles and mocks are not built in. English and Arabic ship through i18next: one hook, `useLocale()`, gives `t` (text), `locale`, `dir` and `setLocale()` (change the language at runtime). AGENTS.md says where each one goes when a project adds it.
 6. **Every state is designed.** Loading, empty, error and denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.

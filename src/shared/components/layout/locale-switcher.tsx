@@ -1,5 +1,5 @@
 import { Languages } from 'lucide-react';
-import { useLocale, useT } from '@/app/providers/locale-provider';
+import { useLocale } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 import {
   DropdownMenu,
@@ -15,8 +15,7 @@ const languages = [
 ];
 
 export function LocaleSwitcher() {
-  const t = useT();
-  const { locale, setLocale } = useLocale();
+  const { t, locale, setLocale } = useLocale();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

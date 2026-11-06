@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { useT } from '@/app/providers/locale-provider';
+import { useLocale } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 
 export function NotFound() {
-  const t = useT();
+  const { t } = useLocale();
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center">
       <h1 className="text-2xl font-semibold">{t('notFound.title')}</h1>

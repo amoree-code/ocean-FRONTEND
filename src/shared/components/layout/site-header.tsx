@@ -1,7 +1,7 @@
 import { Link, useMatches } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { env } from '@/app/config/env';
-import { useT } from '@/app/providers/locale-provider';
+import { useLocale } from '@/app/providers/locale-provider';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,7 +15,7 @@ import { LocaleSwitcher } from './locale-switcher';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
-  const t = useT();
+  const { t } = useLocale();
   // Page title = the deepest matched route that declares a nav entry.
   const pageTitle = useMatches({
     select: (matches) => {

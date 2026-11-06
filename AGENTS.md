@@ -38,7 +38,7 @@ src/
 ├── routeTree.gen.ts              # generated, never edit
 ├── app/                          # app wiring only, no feature code
 │   ├── config/    env.ts (env variables and their defaults)
-│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale, useT)
+│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale)
 │   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
 │   └── styles/    globals.css tokens.css layout.css
 ├── routes/                       # file-based routes; pages own their code
@@ -92,10 +92,10 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 - **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (which message a failure gets).
   Do not reshape backend data inside pages.
 - **Languages and text.** English and Arabic ship through i18next, set up inside `LocaleProvider` (`app/providers/locale-provider.tsx`) with the texts in
-  `shared/lib/locales/{en,ar}.json`. Components read text with `const t = useT()` and `t('common.next')`; **no visible text is hardcoded** and every key is added to both files together.
+  `shared/lib/locales/{en,ar}.json`. Components read text with `const { t } = useLocale()` and `t('common.next')`; **no visible text is hardcoded** and every key is added to both files together.
   Keys are type-checked against `en.json` (English is the source of truth); route `nav.label` / `title` are keys too.
-- **Language and direction** come from `useLocale()` (`{ locale, dir, setLocale }`). `setLocale('ar')` switches everything at once
-  (`<html lang dir>`, Radix, `useT` texts), is saved in `localStorage`, and ignores an unsupported tag. The first language is the saved one, else English.
+- **One hook:** `useLocale()` returns `{ t, locale, dir, setLocale }`; there is no separate translation hook. Language and direction come from it. `setLocale('ar')` switches everything at once
+  (`<html lang dir>`, Radix, every `t` text), is saved in `localStorage`, and ignores an unsupported tag. The first language is the saved one, else English.
   The `LocaleSwitcher` in the header calls it. To add a language: a new `locales/<code>.json`, then list it in `languages` and `resources` in the provider and in the switcher.
   Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
 - The `-home` demo content (shadcn dashboard-01) is still plain English: translate it when a project keeps it.

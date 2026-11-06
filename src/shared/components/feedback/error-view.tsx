@@ -1,10 +1,10 @@
 import { useRouter } from '@tanstack/react-router';
-import { useT } from '@/app/providers/locale-provider';
+import { useLocale } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 import { getErrorMessage } from '@/shared/lib/http/error';
 
 export function ErrorView({ error }: { error: unknown }) {
-  const t = useT();
+  const { t } = useLocale();
   const router = useRouter();
   return (
     <div

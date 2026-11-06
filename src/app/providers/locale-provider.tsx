@@ -71,12 +71,17 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** `{ locale, dir, setLocale }`. `s etLocale('ar')` switches the language everywhere and remembers it; an invalid or unsupported tag is ignored. */
+/**
+ * The one hook for language: `const { t, locale, dir, setLocale } = useLocale()`.
+ * `t('common.next')` translates (keys are type-checked against en.json); `setLocale('ar')` switches the language
+ * everywhere and remembers it; an invalid or unsupported tag is ignored.
+ */
 export function useLocale() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locale = i18n.language || defaultLocale;
   return useMemo(
     () => ({
+      t,
       locale,
       dir: directionOf(locale),
       setLocale: (next: string) => {
@@ -90,11 +95,6 @@ export function useLocale() {
         void i18n.changeLanguage(tag);
       },
     }),
-    [locale, i18n],
+    [t, locale, i18n],
   );
-}
-
-/** The translation function: `const t = useT(); t('common.next')`. Keys are type-checked against en.json. */
-export function useT() {
-  return useTranslation().t;
 }

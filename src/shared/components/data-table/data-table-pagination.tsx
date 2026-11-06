@@ -1,4 +1,4 @@
-import { useLocale, useT } from '@/app/providers/locale-provider';
+import { useLocale } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 import {
   Select,
@@ -12,8 +12,7 @@ import type { PaginationState } from './data-table.types';
 const PAGE_SIZES = [10, 25, 50, 100];
 
 export function DataTablePagination({ pagination }: { pagination: PaginationState }) {
-  const t = useT();
-  const { locale } = useLocale();
+  const { t, locale } = useLocale();
   const { page, pageSize, total, onPageChange, onPageSizeChange } = pagination;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
