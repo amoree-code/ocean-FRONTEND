@@ -1,18 +1,15 @@
 import axios from 'axios';
-import { tokenStore } from '../tokens/token-store';
 import { apiConfig } from './api-config';
-import { installAuthInterceptor } from './auth-interceptor';
+import { toApiError } from './normalize-error';
 
 export const httpClient = axios.create({
   baseURL: apiConfig.baseURL,
-  withCredentials: true,
+  timeout: apiConfig.timeoutMs,
 });
 
-let authFailureHandler: () => void = () => {};
-
-/** The app wires what "session lost" means (clear cache, go to login). */
-export function setAuthFailureHandler(handler: () => void) {
-  authFailureHandler = handler;
-}
-
-installAuthInterceptor(httpClient, tokenStore, () => authFailureHandler());
+// Every failure leaves the client as an ApiError, so callers never inspect axios errors.
+// Auth is project-specific: add a request interceptor here for tokens, and handle
+// "unauthorized" in the HTTP error handler wired in main.tsx.
+httpClient.interceptors.response.use(undefined, (error: unknown) =>
+  Promise.reject(toApiError(error)),
+);

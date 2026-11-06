@@ -1,45 +1,39 @@
 import { isAxiosError } from 'axios';
+import { ApiError, type ApiErrorCode } from './api-error';
 
-type AppErrorCode =
-  | 'network'
-  | 'unauthorized'
-  | 'forbidden'
-  | 'not_found'
-  | 'validation'
-  | 'server'
-  | 'unknown';
-
-interface AppError {
-  code: AppErrorCode;
-  status?: number;
-  /** Field -> message, when the backend reports validation problems. */
-  fieldErrors?: Record<string, string>;
-}
-
-function codeFromStatus(status: number): AppErrorCode {
+function codeFromStatus(status: number): ApiErrorCode {
   if (status === 401) return 'unauthorized';
   if (status === 403) return 'forbidden';
   if (status === 404) return 'not_found';
-  if (status === 400 || status === 409 || status === 422) return 'validation';
+  if (status === 408) return 'timeout';
+  if (status === 409) return 'conflict';
+  if (status === 400 || status === 422) return 'validation';
+  if (status === 429) return 'rate_limited';
   if (status >= 500) return 'server';
   return 'unknown';
 }
 
 // Adapt this single function when a backend reports errors in another shape.
-function normalizeError(error: unknown): AppError {
-  if (isAxiosError(error)) {
-    if (!error.response) return { code: 'network' };
-    const { status, data } = error.response;
-    const fieldErrors =
-      data && typeof data === 'object' && 'errors' in data && typeof data.errors === 'object'
-        ? (data.errors as Record<string, string>)
-        : undefined;
-    return { code: codeFromStatus(status), status, fieldErrors };
-  }
-  return { code: 'unknown' };
-}
+export function toApiError(error: unknown): ApiError {
+  if (error instanceof ApiError) return error;
+  if (!isAxiosError(error)) return new ApiError({ code: 'unknown' });
 
-/** Translation key for an error. Raw backend messages are never shown. */
-export function errorMessageKey(error: unknown): `errors:${AppErrorCode}` {
-  return `errors:${normalizeError(error).code}`;
+  if (error.code === 'ERR_CANCELED') return new ApiError({ code: 'canceled' });
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    return new ApiError({ code: 'timeout' });
+  }
+  if (!error.response) return new ApiError({ code: 'network' });
+
+  const { status, data, headers } = error.response;
+  const fieldErrors =
+    data && typeof data === 'object' && 'errors' in data && typeof data.errors === 'object'
+      ? (data.errors as Record<string, string>)
+      : undefined;
+  const requestId = headers['x-request-id'];
+  return new ApiError({
+    code: codeFromStatus(status),
+    status,
+    fieldErrors,
+    requestId: typeof requestId === 'string' ? requestId : undefined,
+  });
 }

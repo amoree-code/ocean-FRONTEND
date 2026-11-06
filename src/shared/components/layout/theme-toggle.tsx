@@ -7,15 +7,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
-import { useT } from '@/shared/i18n/use-t';
 
 export function ThemeToggle() {
-  const t = useT();
   const { setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t('theme')}>
+        <Button variant="ghost" size="icon" aria-label="Theme">
           <Sun className="dark:hidden" />
           <Moon className="hidden dark:block" />
         </Button>
@@ -23,7 +21,7 @@ export function ThemeToggle() {
       <DropdownMenuContent align="end">
         {(['light', 'dark', 'system'] as const).map((value) => (
           <DropdownMenuItem key={value} onSelect={() => setTheme(value)}>
-            {t(value)}
+            <span className="capitalize">{value}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

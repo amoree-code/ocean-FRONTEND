@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { useT } from '@/shared/i18n/use-t';
 import type { ItemSearch } from '../-schemas/item-search.schema';
 
 interface ItemFilterProps {
@@ -16,7 +15,6 @@ interface ItemFilterProps {
 }
 
 export function ItemFilter({ search, onChange }: ItemFilterProps) {
-  const t = useT(['items', 'common']);
   const [text, setText] = useState(search.search);
 
   // Keep the box in sync when the URL changes (back/forward, reset).
@@ -34,21 +32,21 @@ export function ItemFilter({ search, onChange }: ItemFilterProps) {
       <Input
         className="w-full sm:w-64"
         value={text}
-        placeholder={t('items:searchPlaceholder')}
-        aria-label={t('common:search')}
+        placeholder="Search by name…"
+        aria-label="Search"
         onChange={(event) => setText(event.target.value)}
       />
       <Select
         value={search.status}
         onValueChange={(status) => onChange({ status: status as ItemSearch['status'], page: 1 })}
       >
-        <SelectTrigger className="w-40" aria-label={t('items:status')}>
+        <SelectTrigger className="w-40" aria-label="Status">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{t('common:all')}</SelectItem>
-          <SelectItem value="active">{t('items:statusActive')}</SelectItem>
-          <SelectItem value="inactive">{t('items:statusInactive')}</SelectItem>
+          <SelectItem value="all">All</SelectItem>
+          <SelectItem value="active">Active</SelectItem>
+          <SelectItem value="inactive">Inactive</SelectItem>
         </SelectContent>
       </Select>
     </div>

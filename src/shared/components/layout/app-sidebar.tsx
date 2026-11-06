@@ -1,31 +1,20 @@
 import { Link, useRouter } from '@tanstack/react-router';
 import { Command } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { appName } from '@/app/config/app';
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from '@/shared/components/ui/sidebar';
-import { useLocale } from '@/shared/i18n/use-locale';
-import { useT } from '@/shared/i18n/use-t';
-import type { User } from '@/shared/lib/user/user.types';
 import { NavMain } from './nav-main';
-import { NavUser } from './nav-user';
-
-interface AppSidebarProps extends Omit<ComponentProps<typeof Sidebar>, 'side'> {
-  user: User;
-  onLogout: () => void;
-}
 
 /** Navigation is generated from each route's staticData.nav; nothing to edit per page. */
-export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
-  const t = useT(['common', 'navigation']);
-  const { dir } = useLocale();
+export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) {
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -36,7 +25,7 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
         ? [
             {
               to: route.fullPath,
-              label: t(data.nav.labelKey),
+              label: data.nav.label,
               icon: data.nav.icon,
               order: data.nav.order ?? 100,
             },
@@ -47,7 +36,7 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
 
   return (
     <Sidebar
-      side={dir === 'rtl' ? 'right' : 'left'}
+      side="left"
       collapsible="icon"
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
       {...props}
@@ -61,7 +50,7 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
                 <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Command className="size-4" />
                 </div>
-                <span className="truncate font-semibold">{t('common:appName')}</span>
+                <span className="truncate font-semibold">{appName}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -70,9 +59,6 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
       <SidebarContent>
         <NavMain items={items} />
       </SidebarContent>
-      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
-        <NavUser user={user} onLogout={onLogout} />
-      </SidebarFooter>
     </Sidebar>
   );
 }

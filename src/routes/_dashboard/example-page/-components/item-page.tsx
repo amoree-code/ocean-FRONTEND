@@ -3,8 +3,6 @@ import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/components/ui/button';
-import { useT } from '@/shared/i18n/use-t';
-import { errorMessageKey } from '@/shared/lib/http/normalize-error';
 import { useCreateItem, useDeleteItem, useUpdateItem } from '../-queries/item.mutations';
 import { itemListOptions } from '../-queries/item.queries';
 import type { ItemFormValues } from '../-schemas/item-form.schema';
@@ -23,7 +21,6 @@ interface ItemPageProps {
 type FormState = { mode: 'create' } | { mode: 'edit'; item: Item } | null;
 
 export function ItemPage({ search, onSearchChange }: ItemPageProps) {
-  const t = useT(['items', 'errors']);
   const { data } = useSuspenseQuery(itemListOptions(search));
   const [formState, setFormState] = useState<FormState>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
@@ -35,43 +32,42 @@ export function ItemPage({ search, onSearchChange }: ItemPageProps) {
   const updateMutation = useUpdateItem();
   const deleteMutation = useDeleteItem();
 
-  async function handleSubmit(values: ItemFormValues) {
-    try {
-      if (formState?.mode === 'edit') {
-        await updateMutation.mutateAsync({ id: formState.item.id, input: values });
-        toast.success(t('items:updateSuccess'));
-      } else {
-        await createMutation.mutateAsync(values);
-        toast.success(t('items:createSuccess'));
-      }
+  // Failed mutations are reported by the global HTTP error handler (toast); only success is handled here.
+  function handleSubmit(values: ItemFormValues) {
+    const onSuccess = (message: string) => () => {
+      toast.success(message);
       setFormState(null);
-    } catch (error) {
-      toast.error(t(errorMessageKey(error)));
+    };
+    if (formState?.mode === 'edit') {
+      updateMutation.mutate(
+        { id: formState.item.id, input: values },
+        { onSuccess: onSuccess('Item updated') },
+      );
+    } else {
+      createMutation.mutate(values, { onSuccess: onSuccess('Item created') });
     }
   }
 
-  async function handleDelete() {
+  function handleDelete() {
     if (!deleting) return;
-    try {
-      await deleteMutation.mutateAsync(deleting.id);
-      toast.success(t('items:deleteSuccess'));
-    } catch (error) {
-      toast.error(t(errorMessageKey(error)));
-    } finally {
-      setDeleting(null);
-    }
+    deleteMutation.mutate(deleting.id, {
+      onSuccess: () => toast.success('Item deleted'),
+      onSettled: () => setDeleting(null),
+    });
   }
 
   return (
     <div className="flex flex-col gap-(--page-gap)">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t('items:title')}</h1>
-          <p className="text-muted-foreground text-sm">{t('items:description')}</p>
+          <h1 className="text-2xl font-semibold">Example page</h1>
+          <p className="text-muted-foreground text-sm">
+            Reference page: URL filters, table, form, mutations.
+          </p>
         </div>
         <Button onClick={() => setFormState({ mode: 'create' })}>
           <Plus />
-          {t('items:create')}
+          New item
         </Button>
       </div>
 
@@ -87,7 +83,7 @@ export function ItemPage({ search, onSearchChange }: ItemPageProps) {
       {formState ? (
         <ItemForm
           open
-          title={formState.mode === 'edit' ? t('items:edit') : t('items:create')}
+          title={formState.mode === 'edit' ? 'Edit item' : 'New item'}
           initialValues={formState.mode === 'edit' ? formState.item : undefined}
           isSubmitting={createMutation.isPending || updateMutation.isPending}
           onSubmit={handleSubmit}

@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/components/ui/table';
-import { useT } from '@/shared/i18n/use-t';
 import type { PaginationState, SortState } from './data-table.types';
 import { DataTablePagination } from './data-table-pagination';
 import { type DataTableColumn, dataTableFeatures } from './table-features';
@@ -33,7 +32,6 @@ export function DataTable<TData extends RowData>({
   onSortChange,
   empty,
 }: DataTableProps<TData>) {
-  const t = useT();
   const sorting: SortingState = sort ? [sort] : [];
 
   const table = useTable({
@@ -94,7 +92,7 @@ export function DataTable<TData extends RowData>({
             {table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length}>
-                  <EmptyState>{empty ?? t('noResults')}</EmptyState>
+                  <EmptyState>{empty ?? 'No results found.'}</EmptyState>
                 </TableCell>
               </TableRow>
             ) : (

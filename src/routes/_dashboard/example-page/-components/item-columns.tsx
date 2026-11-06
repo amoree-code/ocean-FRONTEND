@@ -9,8 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
-import { useFormat } from '@/shared/i18n/format';
-import { useT } from '@/shared/i18n/use-t';
+import { formatDate } from '@/shared/lib/format';
 import type { Item } from '../-types/item.types';
 
 interface ItemColumnsOptions {
@@ -19,14 +18,11 @@ interface ItemColumnsOptions {
 }
 
 export function useItemColumns({ onEdit, onDelete }: ItemColumnsOptions): DataTableColumn<Item>[] {
-  const t = useT(['items', 'common']);
-  const format = useFormat();
-
   const column = createColumns<Item>();
 
   return column.columns([
     column.accessor('name', {
-      header: t('items:columns.name'),
+      header: 'Name',
       cell: ({ row }) => (
         <Link
           to="/example-page/$itemId"
@@ -38,35 +34,33 @@ export function useItemColumns({ onEdit, onDelete }: ItemColumnsOptions): DataTa
       ),
     }),
     column.accessor('status', {
-      header: t('items:columns.status'),
+      header: 'Status',
       enableSorting: false,
       cell: ({ row }) => (
         <Badge variant={row.original.status === 'active' ? 'default' : 'secondary'}>
-          {t(row.original.status === 'active' ? 'items:statusActive' : 'items:statusInactive')}
+          {row.original.status === 'active' ? 'Active' : 'Inactive'}
         </Badge>
       ),
     }),
     column.accessor('createdAt', {
-      header: t('items:columns.createdAt'),
-      cell: ({ row }) => format.date(row.original.createdAt),
+      header: 'Created',
+      cell: ({ row }) => formatDate(row.original.createdAt),
     }),
     column.display({
       id: 'actions',
       enableSorting: false,
-      header: () => <span className="sr-only">{t('common:actions')}</span>,
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={t('common:actions')}>
+            <Button variant="ghost" size="icon" aria-label="Actions">
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => onEdit(row.original)}>
-              {t('common:edit')}
-            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onEdit(row.original)}>Edit</DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
-              {t('common:delete')}
+              Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

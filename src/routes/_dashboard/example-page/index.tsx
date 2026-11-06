@@ -7,7 +7,7 @@ import { itemSearchSchema } from './-schemas/item-search.schema';
 // The page declares how it appears in the sidebar.
 
 export const Route = createFileRoute('/_dashboard/example-page/')({
-  staticData: { nav: { labelKey: 'navigation:items', icon: Table2 } },
+  staticData: { nav: { label: 'Example page', icon: Table2 } },
   validateSearch: itemSearchSchema,
   loaderDeps: ({ search }) => ({ search }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(itemListOptions(deps.search)),

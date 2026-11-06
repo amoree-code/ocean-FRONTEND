@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { useKeyT, useT } from '@/shared/i18n/use-t';
 import { type ItemFormValues, itemFormSchema } from '../-schemas/item-form.schema';
 
 interface ItemFormProps {
@@ -39,8 +38,6 @@ export function ItemForm({
   onSubmit,
   onOpenChange,
 }: ItemFormProps) {
-  const t = useT(['items', 'common']);
-  const keyT = useKeyT();
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(itemFormSchema),
     defaultValues: initialValues ?? emptyValues,
@@ -55,29 +52,29 @@ export function ItemForm({
         </DialogHeader>
         <form noValidate className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-2">
-            <Label htmlFor="item-name">{t('items:form.name')}</Label>
+            <Label htmlFor="item-name">Name</Label>
             <Input id="item-name" {...form.register('name')} />
             {errors.name?.message ? (
-              <p className="text-destructive text-sm">{keyT(errors.name.message)}</p>
+              <p className="text-destructive text-sm">{errors.name.message}</p>
             ) : null}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="item-description">{t('items:form.description')}</Label>
+            <Label htmlFor="item-description">Description</Label>
             <Input id="item-description" {...form.register('description')} />
           </div>
           <div className="space-y-2">
-            <Label>{t('items:form.status')}</Label>
+            <Label>Status</Label>
             <Controller
               control={form.control}
               name="status"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger aria-label={t('items:form.status')}>
+                  <SelectTrigger aria-label="Status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">{t('items:statusActive')}</SelectItem>
-                    <SelectItem value="inactive">{t('items:statusInactive')}</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -85,10 +82,10 @@ export function ItemForm({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t('common:cancel')}
+              Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {t('common:save')}
+              Save
             </Button>
           </DialogFooter>
         </form>

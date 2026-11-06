@@ -1,5 +1,11 @@
 # frontend-template
 
+## 0.2.0
+
+### Minor Changes
+
+- Template no longer ships authentication, i18n or a user/token layer. Added full HTTP error handling: a typed `ApiError`, timeout/network/status mapping, a retry policy, a global error handler and friendly messages. Playwright config is kept for temporary verification (specs are deleted after use).
+
 ## 0.1.0
 
 ### Minor Changes

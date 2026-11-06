@@ -5,15 +5,11 @@ These rules apply to every AI coding agent working in this template or in a proj
 this file is the rules. Follow them even when a shortcut is possible. If a rule blocks the task, or the user asks for
 something that breaks a rule, stop and ask; do not work around it silently.
 
-The rules have two layers:
-
-- **Core rules** (everything until "Optional modules") apply to every project made from this template.
-- **Optional modules** (i18n and RTL, dashboard shell) apply only while the module is present.
-  A project that removes a module (see its "Remove" line) also drops that module's rules from its own copy of this file.
+The template is deliberately neutral. It ships no authentication, no roles, no translations, no mock backend and no
+tests: every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
-Tailwind v4 + shadcn/ui radix-nova, Biome, Knip, Changesets.
-Optional modules add: i18next (en/ar).
+Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Knip, Changesets.
 
 ## Workflow for every task
 
@@ -29,8 +25,8 @@ Optional modules add: i18next (en/ar).
 ## Starting a new project from this template
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
-rename the package and reset the version and `CHANGELOG.md` by hand, set `appName` in `locales/{en,ar}/common.json` and the title in `index.html`,
-replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, decide which optional modules to keep, then add pages by copying `example-page`.
+rename the package and reset the version and `CHANGELOG.md`, set `appName` in `src/app/config/app.ts` and the title in `index.html`,
+replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, then add pages by copying `example-page`.
 Delete the `-home` demo content and `example-page` only after the first real pages exist.
 A project changes tokens and content, not structure.
 
@@ -38,59 +34,53 @@ A project changes tokens and content, not structure.
 
 ```text
 src/
-├── main.tsx                      # entry: i18n init, router, providers
+├── main.tsx                      # entry: HTTP error handler, router, providers
 ├── routeTree.gen.ts              # generated, never edit
 ├── app/                          # app wiring only, no feature code
-│   ├── config/    env.ts
-│   ├── providers/ app, query, theme, locale providers
+│   ├── config/    app.ts env.ts
+│   ├── providers/ app, query, theme providers
 │   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
 │   └── styles/    globals.css tokens.css layout.css
 ├── routes/                       # file-based routes; pages own their code
 │   ├── __root.tsx
-│   ├── _auth/                    # centered auth layout (route.tsx)
-│   │   ├── login/    index.tsx + -components -services -schemas
-│   │   └── register/ index.tsx + -components -services -schemas
-│   └── _dashboard/               # sidebar-16 layout (route.tsx) + auth guard
+│   └── _dashboard/               # sidebar-16 layout (route.tsx)
 │       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
 │       └── example-page/         # reference page: copy it for a new page
 │           ├── index.tsx  $itemId.tsx
 │           └── -components -services -queries -schemas -types
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
-    │   ├── http/    http-client, auth-interceptor, refresh-token, api-config, normalize-*
-    │   ├── tokens/  token-store (contract) + token-storage (implementations)
-    │   ├── user/    current-user query, normalize-user, logout, use-complete-sign-in, types
-    │   ├── guards/  require-authenticated, redirect-if-authenticated, safe-redirect
-    │   └── query/   query-client
-    ├── i18n/                     # removable: use-t, use-locale, format, i18n, locale-config, locales/{en,ar}/<namespace>.json
+    │   ├── http/    http-client, api-config, api-error, error-messages, normalize-error, error-handler, normalize-pagination
+    │   ├── query/   query-client (retry policy + global error reporting)
+    │   └── format.ts   number, date, currency, percent formatting
     ├── components/
     │   ├── ui/                   # shadcn, generated
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
-    │   ├── layout/               # app-sidebar, site-header, nav-*, dashboard-layout, main-scroll, switchers
+    │   ├── layout/               # app-sidebar, site-header, nav-main, dashboard-layout, main-scroll, theme-toggle
     │   └── feedback/             # not-found, error-view, empty-state
     └── hooks/                    # use-mobile (shadcn)
 ```
 
-Outside `src/`: `.changeset/`, `.github/workflows/` (CI, changeset check, release),
+Outside `src/`: `playwright.config.ts`, `.changeset/`, `.github/workflows/` (CI, changeset check, release),
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
 
 | Need | Place |
 |---|---|
-| New page or route | `src/routes/_dashboard/<page>/`, copied from `example-page` (public pages under `_auth`) |
+| New page or route | `src/routes/_dashboard/<page>/`, copied from `example-page` |
 | Endpoint call, query, mutation, schema, type of one page | that page's `-services/-queries/-schemas/-types` |
-| Backend shape or auth change | `src/shared/lib/` only |
+| Backend shape or error change | `src/shared/lib/http/` only |
 | Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
 | Base UI component | shadcn into `src/shared/components/ui` |
-| Translation text (i18n module) | `src/shared/i18n/locales/{en,ar}/<namespace>.json` |
+| App name, env variables | `src/app/config/` |
 | Spacing, colors | `src/app/styles/layout.css`, `tokens.css` |
 
 Forbidden: new top-level folders under `src/`; global `api/`, `services/`, `store/`, `types/`, `utils/`, `helpers/` or `constants/` folders;
 page code inside `shared/`; feature code inside `app/`; domain types in `shared/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are real routes.
 If a rule blocks a task, stop and ask instead of inventing a new location. Keep this tree in sync when you add a folder (and tell the user).
 
-## Core architecture rules
+## Architecture rules
 
 - **Page ownership.** A page lives in `src/routes/<layout>/<page>/` and owns `-components/ -services/ -queries/ -schemas/ -types/`.
   Folders and files prefixed with `-` are not routes. A page never imports from another page.
@@ -100,45 +90,38 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
 - **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
   Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
-- **Backend adaptation lives only in `src/shared/lib/`:** `http/api-config.ts`, `normalize-pagination.ts`, `normalize-error.ts`,
-  `user/normalize-user.ts`, `tokens/token-store.ts`. Do not reshape backend data inside pages.
-- **Errors.** Never show raw backend messages. Use `errorMessageKey(error)` and show a project-owned message for it.
-- **New page:** copy `example-page` to `src/routes/_dashboard/<page>/`, rename its nouns (folders, files, identifiers, route path, translation namespace and keys),
-  then edit services/types/translations and run `pnpm typecheck`. Do not invent another layout.
+- **Backend adaptation lives only in `src/shared/lib/http/`:** `api-config.ts`, `normalize-pagination.ts`, `normalize-error.ts`.
+  Do not reshape backend data inside pages.
+- **Display formatting** goes through `src/shared/lib/format.ts`, not `toLocaleString` calls scattered in components.
 
-## Core UI rules
+## HTTP errors
+
+One path for every failure, so no page writes its own error handling:
+
+1. `httpClient` turns every failure into an `ApiError` (`api-error.ts`): a `code` (`network`, `timeout`, `canceled`, `unauthorized`,
+   `forbidden`, `not_found`, `conflict`, `validation`, `rate_limited`, `server`, `unknown`), the `status`, optional `fieldErrors` and `requestId`.
+   `normalize-error.ts` is the only place that reads the backend's error shape.
+2. **Never show raw backend messages.** `ApiError.message` comes from `error-messages.ts`; edit the wording there.
+3. **Retries.** `query-client.ts` retries a query twice, only for `network`, `timeout` and `server`; never for client errors. Mutations do not retry.
+4. **Reporting.** A failed mutation, or a failed refresh of data the user already sees, goes to the handler set in `main.tsx`
+   (default: one toast per error code). A failed first load is shown by the route's `ErrorView`. Canceled requests are never reported.
+   A page that shows its own error for a query or mutation passes `meta: { silent: true }`.
+5. **Mutations in components** use `mutate(values, { onSuccess })` and show success only; do not wrap them in `try/catch` to toast the error.
+6. **Auth-shaped errors** (`unauthorized`, `forbidden`) get project rules in the `main.tsx` handler (for example clear the cache and go to the login page).
+7. **Validation.** Show `ApiError.fieldErrors` next to the form fields (react-hook-form `setError`).
+
+## UI rules
 
 - **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/shared/components/ui`.
   Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping.
-  The registry imports `cn` from the `cn` package; keep it.
+  The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above.
 - **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
 - **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
+- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, so a project can add RTL later.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
-## Optional modules
-
-Each module is on by default. Keep it, or remove it with the "Remove" steps, and then delete its section here.
-
-### Module: i18n and RTL (`src/shared/i18n`, `locale-provider.tsx`)
-
-- **RTL.** Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`.
-  Directional icons get `rtl:rotate-180`. Latin text (emails, ids, code) inside Arabic UI goes in `<bdi dir="ltr">`; never mix them in one string.
-  Radix `side`/`align` props do not flip in RTL: when a popover, tooltip or menu opens toward a side, compute it from `useLocale().dir`.
-- **No visible text in components.** Every string is a translation key in `src/shared/i18n/locales/{en,ar}/<namespace>.json`; add both languages together.
-  Components use `useT`, never `react-i18next` directly. Format numbers, dates and currency through `useFormat`, not `toLocaleString` with a fixed locale.
-- **Keys are typed.** English is the source of truth: `t('namespace:key')` fails `pnpm typecheck` when the key is not in `locales/en`.
-  A new namespace is added in `locales/{en,ar}/<ns>.json` and in `i18n/i18next.d.ts`.
-  Keys known only at runtime (route `labelKey`/`titleKey` are typed `TranslationKey`; zod messages are plain strings) go through `useKeyT()`.
-  Zod messages are `namespace:key` strings resolved by the form.
-- **Complete languages.** Add every key to all languages together; nothing checks this automatically, so compare the files when you change one.
-- **Loading.** Languages load on demand (`initI18n()` before the first render, `changeLocale()` when switching); the first language is the saved choice,
-  then the browser's language, then English. Add a language in `locale-config.ts` plus one folder of JSON files.
-- **Verify** UI in `en` and `ar` (set `localStorage.locale`).
-- **Remove:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`, remove `initI18n` from `main.tsx`,
-  remove `i18next`/`react-i18next`, replace `useT` calls with plain text, and delete the locale switcher. Then the RTL and text rules above no longer apply.
-
-### Module: dashboard shell (`routes/_dashboard/route.tsx`, `shared/components/layout`)
+## Optional module: dashboard shell (`routes/_dashboard/route.tsx`, `shared/components/layout`)
 
 Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 
@@ -147,11 +130,20 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
   and do not make the window scroll again. `sticky` elements inside a page stick relative to `#main-content`.
 - **Scroll reset and restore** are handled by the router (`scrollToTopSelectors` + `data-scroll-restoration-id`); do not scroll manually on navigation.
 - **Sidebar.** `collapsible="icon"`: collapsed shows icons with tooltips and its state persists in the `sidebar_state` cookie.
-  Navigation is generated from each route's `staticData.nav` (`labelKey`, `icon`, `order`);
-  never hardcode nav items. The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
+  Navigation is generated from each route's `staticData.nav` (`label`, `icon`, `order`); never hardcode nav items.
+  The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
 - **Brand.** The brand mark lives in `SidebarHeader` in `app-sidebar.tsx`; projects replace the icon, not the structure.
-- **Header.** Page title comes from the deepest route's `staticData.titleKey` or `nav.labelKey`; header actions (locale, theme) stay at the end.
+- **Header.** Page title comes from the deepest route's `staticData.title` or `nav.label`; header actions (theme) stay at the end.
 - **Remove:** replace `routes/_dashboard/route.tsx` with the project's own layout and delete `shared/components/layout` and `ui/sidebar.tsx`.
+
+## Adding what the template leaves out
+
+The template has no auth, roles, translations or mocks. When a project needs one, add it in the place that already exists for it, and add its rules to this file:
+
+- **Authentication:** token storage and a request interceptor in `src/shared/lib/http/` (or a new `src/shared/lib/auth/`), the 401 reaction in the `main.tsx` error handler,
+  a guard in the layout route's `beforeLoad`, login pages under a new `routes/_auth/` layout.
+- **Translations:** pick the library the project needs (for example i18next); keep every visible string out of components from the first commit.
+- **Mock backend:** MSW in a removable `src/mocks/` folder, never mock flags inside components.
 
 ## Generated or protected files
 
@@ -164,8 +156,8 @@ Never put secrets in files; `.env` holds only the variables listed in `.env.exam
 - Every pull request carries exactly the changesets for its changes: `pnpm changeset` (patch/minor/major plus one user-facing line).
   A PR with nothing user-facing (CI, tooling, refactor, docs) uses `pnpm changeset --empty`. The `Changeset` workflow fails a PR without one.
 - Bump guide: **patch** = fix, **minor** = new feature or visible UI change, **major** = breaking change to structure, rules or adapters.
-- Merging to `main` makes the `Release` workflow open a **Version Packages** PR (version bump + `CHANGELOG.md`). Do not bump
-  `package.json` versions or edit `CHANGELOG.md` yourself.
+- Merging to `main` makes the `Release` workflow open a **Version Packages** PR (`pnpm version-packages`: it bumps the version in `package.json` and writes `CHANGELOG.md`).
+  Do not bump `package.json` versions or edit `CHANGELOG.md` yourself unless the owner asks you to apply the changesets locally.
 
 ## Definition of done
 
@@ -175,8 +167,10 @@ Run from the repo root and report each result separately, including what you did
 pnpm typecheck && pnpm lint && pnpm build && pnpm knip && pnpm size
 ```
 
-A UI change is verified only after looking at it in the browser (desktop and mobile, light and dark, plus `en` and `ar`/RTL while the i18n module is kept) and saying which of those you checked.
-The template ships no automated tests; a project that adds a test runner adds its command here. Every pull request needs a changeset (see above).
+**Tests are temporary.** The template keeps `playwright.config.ts` and `pnpm e2e` but no test files. To verify a change, write specs in `e2e/`
+(stub the API with `page.route`), run `pnpm e2e`, then **delete the specs** (and `test-results/`) before you commit. Do not commit test files.
+A UI change is verified only after looking at it in the browser (desktop and mobile, light and dark) and saying which of those you checked.
+Every pull request needs a changeset (see above).
 
 ## Working rules
 
@@ -190,9 +184,10 @@ The template ships no automated tests; a project that adds a test runner adds it
 ## Never
 
 - Add another UI library, state store, router, HTTP client or CSS approach.
-- Hardcode colors, spacing or nav items; hardcode visible text while the i18n module is kept.
-- Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...) while the RTL module is kept.
-- Reshape backend data inside a page, or show a raw backend error.
+- Hardcode colors, spacing or nav items.
+- Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...).
+- Reshape backend data inside a page, show a raw backend error, or toast an error a page already shows itself.
 - Import from another page, or put page code in `shared/` or feature code in `app/`.
 - Write secrets into any file, or echo `.env` values.
 - Edit generated files, or bypass a failing check instead of fixing it.
+- Commit test files.
