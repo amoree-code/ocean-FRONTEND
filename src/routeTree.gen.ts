@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
-import { Route as DashboardForbiddenRouteImport } from './routes/_dashboard/forbidden'
 import { Route as AuthLoginIndexRouteImport } from './routes/_auth/login/index'
 import { Route as AuthRegisterIndexRouteImport } from './routes/_auth/register/index'
 import { Route as DashboardExamplePageIndexRouteImport } from './routes/_dashboard/example-page/index'
@@ -29,11 +28,6 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardForbiddenRoute = DashboardForbiddenRouteImport.update({
-  id: '/forbidden',
-  path: '/forbidden',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const AuthLoginIndexRoute = AuthLoginIndexRouteImport.update({
@@ -61,7 +55,6 @@ const DashboardExamplePageItemIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
-  '/forbidden': typeof DashboardForbiddenRoute
   '/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
   '/login/': typeof AuthLoginIndexRoute
   '/register/': typeof AuthRegisterIndexRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
-  '/forbidden': typeof DashboardForbiddenRoute
   '/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
   '/login': typeof AuthLoginIndexRoute
   '/register': typeof AuthRegisterIndexRoute
@@ -79,7 +71,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
-  '/_dashboard/forbidden': typeof DashboardForbiddenRoute
   '/_dashboard/': typeof DashboardIndexRoute
   '/_dashboard/example-page/$itemId': typeof DashboardExamplePageItemIdRoute
   '/_auth/login/': typeof AuthLoginIndexRoute
@@ -89,25 +80,13 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/forbidden'
-    | '/example-page/$itemId'
-    | '/login/'
-    | '/register/'
-    | '/example-page/'
+    '/' | '/example-page/$itemId' | '/login/' | '/register/' | '/example-page/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/forbidden'
-    | '/example-page/$itemId'
-    | '/login'
-    | '/register'
-    | '/example-page'
+  to: '/' | '/example-page/$itemId' | '/login' | '/register' | '/example-page'
   id:
     | '__root__'
     | '/_auth'
     | '/_dashboard'
-    | '/_dashboard/forbidden'
     | '/_dashboard/'
     | '/_dashboard/example-page/$itemId'
     | '/_auth/login/'
@@ -141,13 +120,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/_dashboard/forbidden': {
-      id: '/_dashboard/forbidden'
-      path: '/forbidden'
-      fullPath: '/forbidden'
-      preLoaderRoute: typeof DashboardForbiddenRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/_auth/login/': {
@@ -196,14 +168,12 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface DashboardRouteRouteChildren {
-  DashboardForbiddenRoute: typeof DashboardForbiddenRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardExamplePageItemIdRoute: typeof DashboardExamplePageItemIdRoute
   DashboardExamplePageIndexRoute: typeof DashboardExamplePageIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardForbiddenRoute: DashboardForbiddenRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardExamplePageItemIdRoute: DashboardExamplePageItemIdRoute,
   DashboardExamplePageIndexRoute: DashboardExamplePageIndexRoute,

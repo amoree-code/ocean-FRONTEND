@@ -40,5 +40,5 @@ if (appNameAr) edit('src/shared/i18n/locales/ar/common.json', setAppName(appName
 edit('index.html', (text) => text.replace(/<title>.*<\/title>/, `<title>${appName}</title>`));
 
 console.log(
-  `Initialised "${name}" (${appName}). Next: replace the brand icon in app-sidebar.tsx, set roles, run pnpm gen:page.`,
+  `Initialised "${name}" (${appName}). Next: replace the brand icon in app-sidebar.tsx, run pnpm gen:page.`,
 );

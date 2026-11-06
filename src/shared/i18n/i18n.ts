@@ -8,42 +8,65 @@ import {
   localeStorageKey,
 } from './locale-config';
 
-type Resources = Record<string, Record<string, Record<string, unknown>>>;
-
-// locales/<lang>/<namespace>.json -> resources[lang][namespace]
+// locales/<lang>/<namespace>.json, loaded on demand: a visitor downloads only the languages they use.
 const files = import.meta.glob<Record<string, unknown>>('./locales/*/*.json', {
-  eager: true,
   import: 'default',
 });
 
-const resources: Resources = {};
-for (const [path, content] of Object.entries(files)) {
-  const [, lang, file] = path.match(/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
-  if (!lang || !file) continue;
-  resources[lang] ??= {};
-  resources[lang][file] = content;
+const namespaces = [
+  ...new Set(Object.keys(files).flatMap((path) => path.match(/\/([^/]+)\.json$/)?.[1] ?? [])),
+];
+
+async function loadLocale(lang: LocaleCode) {
+  await Promise.all(
+    Object.entries(files).map(async ([path, load]) => {
+      const [, pathLang, namespace] = path.match(/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
+      if (pathLang !== lang || !namespace) return;
+      i18next.addResourceBundle(lang, namespace, await load(), true, true);
+    }),
+  );
 }
 
-function readStoredLocale(): LocaleCode {
+/** Saved choice first, then the browser's languages, then the default. */
+function detectLocale(): LocaleCode {
   try {
     const stored = localStorage.getItem(localeStorageKey);
-    return isLocale(stored) ? stored : defaultLocale;
+    if (isLocale(stored)) return stored;
   } catch {
-    return defaultLocale;
+    // storage unavailable: fall through to the browser language
   }
+  const browser = navigator.languages?.map((tag) => tag.split('-')[0]) ?? [];
+  return browser.find(isLocale) ?? defaultLocale;
 }
 
-void i18next.use(initReactI18next).init({
-  resources,
-  lng: readStoredLocale(),
-  fallbackLng: fallbackChain,
-  defaultNS: 'common',
-  ns: ['common'],
-  interpolation: { escapeValue: false },
-  saveMissing: import.meta.env.DEV,
-  missingKeyHandler: (_langs, ns, key) => {
-    if (import.meta.env.DEV) console.warn(`[i18n] missing key "${ns}:${key}"`);
-  },
-});
+/** Call once before the first render. */
+export async function initI18n() {
+  const lng = detectLocale();
+  await i18next.use(initReactI18next).init({
+    lng,
+    fallbackLng: fallbackChain,
+    defaultNS: 'common',
+    ns: namespaces,
+    resources: {},
+    partialBundledLanguages: true,
+    interpolation: { escapeValue: false },
+    saveMissing: import.meta.env.DEV,
+    missingKeyHandler: (_langs, ns, key) => {
+      if (import.meta.env.DEV) console.warn(`[i18n] missing key "${ns}:${key}"`);
+    },
+  });
+  await Promise.all([...new Set([lng, ...fallbackChain])].map(loadLocale));
+}
+
+/** Loads the language, remembers the choice, then switches, so the UI never shows missing keys. */
+export async function changeLocale(next: LocaleCode) {
+  await loadLocale(next);
+  try {
+    localStorage.setItem(localeStorageKey, next);
+  } catch {
+    // storage unavailable: the choice just lasts for this session
+  }
+  await i18next.changeLanguage(next);
+}
 
 export { i18next };

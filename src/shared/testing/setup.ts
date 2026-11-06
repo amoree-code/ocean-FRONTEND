@@ -1,13 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
-import { resetItems } from '@/mocks/handlers/items';
-import { server } from '@/mocks/server';
+import { afterEach, beforeAll } from 'vitest';
+import { initI18n } from '@/shared/i18n/i18n';
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => {
-  cleanup();
-  server.resetHandlers();
-  resetItems();
-});
-afterAll(() => server.close());
+beforeAll(initI18n);
+afterEach(cleanup);

@@ -8,12 +8,12 @@ something that breaks a rule, stop and ask; do not work around it silently.
 The rules have two layers:
 
 - **Core rules** (everything until "Optional modules") apply to every project made from this template.
-- **Optional modules** (i18n and RTL, roles, dashboard shell, mocks) apply only while the module is present.
+- **Optional modules** (i18n and RTL, dashboard shell) apply only while the module is present.
   A project that removes a module (see its "Remove" line) also drops that module's rules from its own copy of this file.
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
 Tailwind v4 + shadcn/ui radix-nova, Vitest, Playwright, Biome, Knip, Changesets.
-Optional modules add: i18next (en/ar), MSW.
+Optional modules add: i18next (en/ar).
 
 ## Workflow for every task
 
@@ -31,7 +31,7 @@ Optional modules add: i18next (en/ar), MSW.
 When asked to start a project, follow the "Start a new project" checklist in README.md:
 run `pnpm init:project <package-name> "<App name>" ["<Arabic name>"]` (renames the package, resets version and
 `CHANGELOG.md`, sets the app name), replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`,
-decide which optional modules to keep, set `roles.ts` if roles stay, then add pages with `pnpm gen:page`.
+decide which optional modules to keep, then add pages with `pnpm gen:page`.
 Delete the `-home` demo content and `example-page` only after the first real pages exist.
 A project changes tokens and content, not structure.
 
@@ -39,10 +39,10 @@ A project changes tokens and content, not structure.
 
 ```text
 src/
-├── main.tsx                      # entry: mock bootstrap, router, providers
+├── main.tsx                      # entry: i18n init, router, providers
 ├── routeTree.gen.ts              # generated, never edit
 ├── app/                          # app wiring only, no feature code
-│   ├── config/    env.ts roles.ts
+│   ├── config/    env.ts
 │   ├── providers/ app, query, theme, locale providers
 │   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
 │   └── styles/    globals.css tokens.css layout.css
@@ -53,18 +53,15 @@ src/
 │   │   └── register/ index.tsx + -components -services -schemas -tests
 │   └── _dashboard/               # sidebar-16 layout (route.tsx) + auth guard
 │       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
-│       ├── forbidden.tsx
 │       └── example-page/         # reference page: copy it with `pnpm gen:page`
 │           ├── index.tsx  $itemId.tsx
 │           └── -components -services -queries -schemas -types -tests
-├── mocks/                        # MSW, dev/test only: browser.ts server.ts handlers/
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
     │   ├── http/    http-client, auth-interceptor, refresh-token, api-config, normalize-*
     │   ├── tokens/  token-store (contract) + token-storage (implementations)
     │   ├── user/    current-user query, normalize-user, logout, use-complete-sign-in, types
-    │   ├── access/  has-role
-    │   ├── guards/  require-authenticated, redirect-if-authenticated, require-role
+    │   ├── guards/  require-authenticated, redirect-if-authenticated, safe-redirect
     │   └── query/   query-client
     ├── i18n/                     # removable: use-t, use-locale, format, i18n, locale-config, locales/{en,ar}/<namespace>.json
     ├── components/
@@ -72,13 +69,12 @@ src/
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
     │   ├── layout/               # app-sidebar, site-header, nav-*, dashboard-layout, main-scroll, switchers
     │   ├── feedback/             # not-found, error-view, empty-state
-    │   └── access/               # role-gate
     ├── hooks/                    # use-mobile (shadcn)
     └── testing/                  # setup.ts, render.tsx
 ```
 
 Outside `src/`: `scripts/` (`gen-page.ts`, `init-project.ts`), `e2e/` (Playwright), `.changeset/`, `.github/workflows/` (CI, changeset check, release),
-`public/` (MSW worker), `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
+`README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
 
@@ -90,7 +86,6 @@ Where things go:
 | Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
 | Base UI component | shadcn into `src/shared/components/ui` |
 | Translation text (i18n module) | `src/shared/i18n/locales/{en,ar}/<namespace>.json` |
-| Mock endpoint (mocks module) | `src/mocks/handlers/` |
 | Spacing, colors | `src/app/styles/layout.css`, `tokens.css` |
 
 Forbidden: new top-level folders under `src/`; global `api/`, `services/`, `store/`, `types/`, `utils/`, `helpers/` or `constants/` folders;
@@ -110,7 +105,7 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 - **Backend adaptation lives only in `src/shared/lib/`:** `http/api-config.ts`, `normalize-pagination.ts`, `normalize-error.ts`,
   `user/normalize-user.ts`, `tokens/token-store.ts`. Do not reshape backend data inside pages.
 - **Errors.** Never show raw backend messages. Use `errorMessageKey(error)` and show a project-owned message for it.
-- **New page:** `pnpm gen:page <plural> [singular]`, then edit services/types/translations and add an MSW handler if mocks stay. Do not copy folders by hand.
+- **New page:** `pnpm gen:page <plural> [singular]`, then edit services/types/translations. Do not copy folders by hand.
 
 ## Core UI rules
 
@@ -132,19 +127,17 @@ Each module is on by default. Keep it, or remove it with the "Remove" steps, and
   Directional icons get `rtl:rotate-180`. Latin text (emails, ids, code) inside Arabic UI goes in `<bdi dir="ltr">`; never mix them in one string.
   Radix `side`/`align` props do not flip in RTL: when a popover, tooltip or menu opens toward a side, compute it from `useLocale().dir`.
 - **No visible text in components.** Every string is a translation key in `src/shared/i18n/locales/{en,ar}/<namespace>.json`; add both languages together.
-  Components use `useT`, never `react-i18next` directly. Zod messages are `namespace:key` strings resolved by the form.
-  Format numbers, dates and currency through `useFormat`, not `toLocaleString` with a fixed locale.
+  Components use `useT`, never `react-i18next` directly. Format numbers, dates and currency through `useFormat`, not `toLocaleString` with a fixed locale.
+- **Keys are typed.** English is the source of truth: `t('namespace:key')` fails `pnpm typecheck` when the key is not in `locales/en`.
+  A new namespace is added in `locales/{en,ar}/<ns>.json` and in `i18n/i18next.d.ts`.
+  Keys known only at runtime (route `labelKey`/`titleKey` are typed `TranslationKey`; zod messages are plain strings) go through `useKeyT()`.
+  Zod messages are `namespace:key` strings resolved by the form.
+- **Complete languages.** `locales.test.ts` fails when a language is missing a key or a file that another language has.
+- **Loading.** Languages load on demand (`initI18n()` before the first render, `changeLocale()` when switching); the first language is the saved choice,
+  then the browser's language, then English. Add a language in `locale-config.ts` plus one folder of JSON files.
 - **Verify** UI in `en` and `ar` (set `localStorage.locale`).
-- **Remove:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`,
+- **Remove:** delete `src/shared/i18n` and `src/app/providers/locale-provider.tsx`, drop the provider from `app-providers.tsx`, remove `initI18n` from `main.tsx` and `src/shared/testing/setup.ts`,
   remove `i18next`/`react-i18next`, replace `useT` calls with plain text, and delete the locale switcher. Then the RTL and text rules above no longer apply.
-
-### Module: roles (`src/app/config/roles.ts`, `shared/lib/access`, `shared/lib/guards/require-role.ts`, `RoleGate`)
-
-- Role names only in `src/app/config/roles.ts`. A page declares who may open it in its route file
-  (`staticData.roles` + `beforeLoad: requireRole(...)`). `RoleGate` is UX only, the backend stays authoritative.
-  Do not hardcode role strings elsewhere.
-- **Remove:** delete `roles.ts`, `shared/lib/access`, `require-role.ts`, `role-gate.tsx`, `forbidden.tsx`, and the `roles` field from
-  `StaticData` and `normalize-user.ts`; remove `staticData.roles` and `requireRole` from pages.
 
 ### Module: dashboard shell (`routes/_dashboard/route.tsx`, `shared/components/layout`)
 
@@ -155,20 +148,15 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
   and do not make the window scroll again. `sticky` elements inside a page stick relative to `#main-content`.
 - **Scroll reset and restore** are handled by the router (`scrollToTopSelectors` + `data-scroll-restoration-id`); do not scroll manually on navigation.
 - **Sidebar.** `collapsible="icon"`: collapsed shows icons with tooltips and its state persists in the `sidebar_state` cookie.
-  Navigation is generated from each route's `staticData.nav` (`labelKey`, `icon`, `order`) (filtered by `staticData.roles` when the roles module is kept);
+  Navigation is generated from each route's `staticData.nav` (`labelKey`, `icon`, `order`);
   never hardcode nav items. The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
 - **Brand.** The brand mark lives in `SidebarHeader` in `app-sidebar.tsx`; projects replace the icon, not the structure.
 - **Header.** Page title comes from the deepest route's `staticData.titleKey` or `nav.labelKey`; header actions (locale, theme) stay at the end.
 - **Remove:** replace `routes/_dashboard/route.tsx` with the project's own layout and delete `shared/components/layout` and `ui/sidebar.tsx`.
 
-### Module: mocks (`src/mocks`, `public/mockServiceWorker.js`, `VITE_API_MOCK`)
-
-- Only MSW in `src/mocks`. No axios adapters, no mock flags in components. Mock credentials stay in mock files and the login hint.
-- **Remove:** delete `src/mocks`, `public/mockServiceWorker.js`, the mock bootstrap in `main.tsx`, the login hint, `VITE_API_MOCK` and the `msw` dependency.
-
 ## Generated or protected files
 
-Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.yaml`, `public/mockServiceWorker.js`, `CHANGELOG.md`
+Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.yaml`, `CHANGELOG.md`
 (written by Changesets; only `pnpm init:project` resets it), and `src/shared/components/ui/*` (shadcn vendor code; wrap it instead).
 Never put secrets in files; `.env` holds only the variables listed in `.env.example` (report key names, never values).
 
@@ -185,7 +173,7 @@ Never put secrets in files; `.env` holds only the variables listed in `.env.exam
 Run from the repo root and report each result separately, including what you did **not** run:
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test && VITE_API_MOCK=true pnpm build && pnpm knip && pnpm size
+pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm knip && pnpm size
 pnpm e2e        # Playwright, desktop + mobile
 ```
 
@@ -204,7 +192,7 @@ Add or update a unit test for every new schema, service, guard or pure function.
 ## Never
 
 - Add another UI library, state store, router, HTTP client or CSS approach.
-- Hardcode colors, spacing or nav items; hardcode text or role names while those modules are kept.
+- Hardcode colors, spacing or nav items; hardcode visible text while the i18n module is kept.
 - Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...) while the RTL module is kept.
 - Reshape backend data inside a page, or show a raw backend error.
 - Import from another page, or put page code in `shared/` or feature code in `app/`.

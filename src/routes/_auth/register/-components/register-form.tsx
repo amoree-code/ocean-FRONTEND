@@ -18,7 +18,7 @@ import {
   FieldLabel,
 } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
-import { useT } from '@/shared/i18n/use-t';
+import { useKeyT, useT } from '@/shared/i18n/use-t';
 import { errorMessageKey } from '@/shared/lib/http/normalize-error';
 import { useCompleteSignIn } from '@/shared/lib/user/use-complete-sign-in';
 import { type RegisterInput, registerSchema } from '../-schemas/register.schema';
@@ -26,6 +26,7 @@ import { register } from '../-services/register.service';
 
 export function RegisterForm() {
   const t = useT(['auth', 'errors']);
+  const keyT = useKeyT();
   const completeSignIn = useCompleteSignIn();
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -65,7 +66,9 @@ export function RegisterForm() {
                 {name === 'password' && !errors.password ? (
                   <FieldDescription>{t('auth:passwordHint')}</FieldDescription>
                 ) : null}
-                {errors[name]?.message ? <FieldError>{t(errors[name].message)}</FieldError> : null}
+                {errors[name]?.message ? (
+                  <FieldError>{keyT(errors[name].message)}</FieldError>
+                ) : null}
               </Field>
             ))}
             {mutation.isError ? (

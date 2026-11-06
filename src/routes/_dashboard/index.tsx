@@ -16,7 +16,7 @@ function HomePage() {
   const t = useT('navigation');
   return (
     <>
-      <h1 className="sr-only">{t('navigation:home')}</h1>
+      <h1 className="sr-only">{t('home')}</h1>
       <SectionCards />
       <ChartAreaInteractive />
       <DocumentsTable data={documents} />

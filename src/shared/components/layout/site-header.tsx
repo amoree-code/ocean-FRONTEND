@@ -9,12 +9,13 @@ import {
 } from '@/shared/components/ui/breadcrumb';
 import { Separator } from '@/shared/components/ui/separator';
 import { SidebarTrigger } from '@/shared/components/ui/sidebar';
-import { useT } from '@/shared/i18n/use-t';
+import { useKeyT, useT } from '@/shared/i18n/use-t';
 import { LocaleSwitcher } from './locale-switcher';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
   const t = useT(['common', 'navigation']);
+  const keyT = useKeyT();
   // Page title = the deepest matched route that declares a nav entry.
   const titleKey = useMatches({
     select: (matches) => {
@@ -24,7 +25,7 @@ export function SiteHeader() {
       return data?.titleKey ?? data?.nav?.labelKey;
     },
   });
-  const title = titleKey ? t(titleKey) : t('common:appName');
+  const title = titleKey ? keyT(titleKey) : t('common:appName');
 
   useEffect(() => {
     document.title = titleKey ? `${title} · ${t('common:appName')}` : title;

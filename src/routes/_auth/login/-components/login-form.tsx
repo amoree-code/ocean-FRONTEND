@@ -18,17 +18,15 @@ import {
   FieldLabel,
 } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
-import { useT } from '@/shared/i18n/use-t';
+import { useKeyT, useT } from '@/shared/i18n/use-t';
 import { errorMessageKey } from '@/shared/lib/http/normalize-error';
 import { useCompleteSignIn } from '@/shared/lib/user/use-complete-sign-in';
 import { type LoginInput, loginSchema } from '../-schemas/login.schema';
 import { login } from '../-services/login.service';
 
-// Dev-only hint for the MSW accounts in src/mocks/handlers/auth.ts. Delete with the mocks.
-const mockAccounts = ['admin@example.com / admin123', 'user@example.com / user123'];
-
-export function LoginForm({ redirectTo, showHint }: { redirectTo?: string; showHint: boolean }) {
+export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const t = useT(['auth', 'errors']);
+  const keyT = useKeyT();
   const completeSignIn = useCompleteSignIn();
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -52,7 +50,7 @@ export function LoginForm({ redirectTo, showHint }: { redirectTo?: string; showH
             <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">{t('auth:email')}</FieldLabel>
               <Input id="email" type="email" autoComplete="username" {...form.register('email')} />
-              {errors.email?.message ? <FieldError>{t(errors.email.message)}</FieldError> : null}
+              {errors.email?.message ? <FieldError>{keyT(errors.email.message)}</FieldError> : null}
             </Field>
             <Field data-invalid={!!errors.password}>
               <FieldLabel htmlFor="password">{t('auth:password')}</FieldLabel>
@@ -63,7 +61,7 @@ export function LoginForm({ redirectTo, showHint }: { redirectTo?: string; showH
                 {...form.register('password')}
               />
               {errors.password?.message ? (
-                <FieldError>{t(errors.password.message)}</FieldError>
+                <FieldError>{keyT(errors.password.message)}</FieldError>
               ) : null}
             </Field>
             {mutation.isError ? (
@@ -80,17 +78,6 @@ export function LoginForm({ redirectTo, showHint }: { redirectTo?: string; showH
               <FieldDescription className="text-center">
                 {t('auth:noAccount')} <Link to="/register">{t('auth:signUp')}</Link>
               </FieldDescription>
-              {showHint ? (
-                <FieldDescription className="text-center">
-                  {t('auth:demoHint')}
-                  {/* Latin credentials stay left-to-right so Arabic text cannot reorder them. */}
-                  {mockAccounts.map((account) => (
-                    <bdi key={account} dir="ltr" className="block">
-                      {account}
-                    </bdi>
-                  ))}
-                </FieldDescription>
-              ) : null}
             </Field>
           </FieldGroup>
         </form>

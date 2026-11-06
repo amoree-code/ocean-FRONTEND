@@ -97,5 +97,5 @@ for (const lang of readdirSync(localesDir)) {
 
 console.log(`Created src/routes/_dashboard/${plural}`);
 console.log(
-  'Next: run "pnpm typecheck" (regenerates the route tree), edit types/services/translations, update the mock handler.',
+  'Next: run "pnpm typecheck" (regenerates the route tree), edit types/services/translations.',
 );

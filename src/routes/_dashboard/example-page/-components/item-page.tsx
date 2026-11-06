@@ -2,8 +2,6 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { roles } from '@/app/config/roles';
-import { RoleGate } from '@/shared/components/access/role-gate';
 import { Button } from '@/shared/components/ui/button';
 import { useT } from '@/shared/i18n/use-t';
 import { errorMessageKey } from '@/shared/lib/http/normalize-error';
@@ -71,12 +69,10 @@ export function ItemPage({ search, onSearchChange }: ItemPageProps) {
           <h1 className="text-2xl font-semibold">{t('items:title')}</h1>
           <p className="text-muted-foreground text-sm">{t('items:description')}</p>
         </div>
-        <RoleGate roles={[roles.admin]}>
-          <Button onClick={() => setFormState({ mode: 'create' })}>
-            <Plus />
-            {t('items:create')}
-          </Button>
-        </RoleGate>
+        <Button onClick={() => setFormState({ mode: 'create' })}>
+          <Plus />
+          {t('items:create')}
+        </Button>
       </div>
 
       <ItemFilter search={search} onChange={onSearchChange} />

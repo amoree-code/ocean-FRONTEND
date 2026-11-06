@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { useT } from '@/shared/i18n/use-t';
+import { useKeyT, useT } from '@/shared/i18n/use-t';
 import { type ItemFormValues, itemFormSchema } from '../-schemas/item-form.schema';
 
 interface ItemFormProps {
@@ -40,6 +40,7 @@ export function ItemForm({
   onOpenChange,
 }: ItemFormProps) {
   const t = useT(['items', 'common']);
+  const keyT = useKeyT();
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(itemFormSchema),
     defaultValues: initialValues ?? emptyValues,
@@ -57,7 +58,7 @@ export function ItemForm({
             <Label htmlFor="item-name">{t('items:form.name')}</Label>
             <Input id="item-name" {...form.register('name')} />
             {errors.name?.message ? (
-              <p className="text-destructive text-sm">{t(errors.name.message)}</p>
+              <p className="text-destructive text-sm">{keyT(errors.name.message)}</p>
             ) : null}
           </div>
           <div className="space-y-2">

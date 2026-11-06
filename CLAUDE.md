@@ -4,7 +4,7 @@
 
 The rules above apply in full; this section only adds what is specific to Claude Code.
 
-- **Run the app:** `.claude/launch.json` defines the `dev` server (port 5173). Mock accounts (mocks module) are in `README.md` (Quick start).
+- **Run the app:** `.claude/launch.json` defines the `dev` server (port 5173).
 - **UI components:** the shadcn MCP server in `.mcp.json` runs the local `shadcn` binary; use it to find and add components
   instead of writing UI by hand. Use the official shadcn registry only; do not pull from other registries unless asked.
 - **Browser check:** verify UI with Claude in Chrome when it is connected. Otherwise drive the dev server with the project's

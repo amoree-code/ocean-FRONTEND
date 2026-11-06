@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { ErrorView } from '@/shared/components/feedback/error-view';
 import { NotFound } from '@/shared/components/feedback/not-found';
 import { mainScrollId } from '@/shared/components/layout/main-scroll';
+import type { TranslationKey } from '@/shared/i18n/use-t';
 import { routeTree } from '../../routeTree.gen';
 import { RoutePending } from './route-pending';
 
@@ -25,11 +26,10 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }
-  // A page declares its navigation entry and allowed roles here, once.
+  // A page declares its navigation entry here, once.
   interface StaticDataRouteOption {
-    nav?: { labelKey: string; icon: LucideIcon; order?: number };
-    roles?: readonly string[];
+    nav?: { labelKey: TranslationKey; icon: LucideIcon; order?: number };
     /** Page title (translation key) for routes that are not in the sidebar, e.g. detail pages. */
-    titleKey?: string;
+    titleKey?: TranslationKey;
   }
 }

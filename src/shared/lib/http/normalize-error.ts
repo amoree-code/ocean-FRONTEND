@@ -40,6 +40,6 @@ export function normalizeError(error: unknown): AppError {
 }
 
 /** Translation key for an error. Raw backend messages are never shown. */
-export function errorMessageKey(error: unknown): string {
+export function errorMessageKey(error: unknown): `errors:${AppErrorCode}` {
   return `errors:${normalizeError(error).code}`;
 }

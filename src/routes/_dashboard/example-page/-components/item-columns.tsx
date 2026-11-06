@@ -1,7 +1,5 @@
 import { Link } from '@tanstack/react-router';
 import { MoreHorizontal } from 'lucide-react';
-import { roles } from '@/app/config/roles';
-import { RoleGate } from '@/shared/components/access/role-gate';
 import { createColumns, type DataTableColumn } from '@/shared/components/data-table/table-features';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
@@ -57,23 +55,21 @@ export function useItemColumns({ onEdit, onDelete }: ItemColumnsOptions): DataTa
       enableSorting: false,
       header: () => <span className="sr-only">{t('common:actions')}</span>,
       cell: ({ row }) => (
-        <RoleGate roles={[roles.admin]}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={t('common:actions')}>
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onEdit(row.original)}>
-                {t('common:edit')}
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
-                {t('common:delete')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </RoleGate>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={t('common:actions')}>
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => onEdit(row.original)}>
+              {t('common:edit')}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
+              {t('common:delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     }),
   ]);

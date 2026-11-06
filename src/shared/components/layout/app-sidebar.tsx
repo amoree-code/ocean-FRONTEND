@@ -13,7 +13,6 @@ import {
 } from '@/shared/components/ui/sidebar';
 import { useLocale } from '@/shared/i18n/use-locale';
 import { useT } from '@/shared/i18n/use-t';
-import { hasAnyRole } from '@/shared/lib/access/has-role';
 import type { User } from '@/shared/lib/user/user.types';
 import { NavMain } from './nav-main';
 import { NavUser } from './nav-user';
@@ -33,7 +32,7 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
   const items = Object.values(router.routesByPath)
     .flatMap((route) => {
       const data = route.options.staticData;
-      return data?.nav && hasAnyRole(user, data.roles)
+      return data?.nav
         ? [
             {
               to: route.fullPath,
