@@ -8,6 +8,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/shared/components/ui/sidebar';
+import { useLocale } from '@/shared/hooks/use-locale';
 
 export interface NavItem {
   to: string;
@@ -27,6 +28,7 @@ const isNavActive = (pathname: string, to: string) => {
 export function NavMain({ items }: { items: NavItem[] }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
+  const { dir } = useLocale();
 
   return (
     <SidebarGroup className="p-3 group-data-[collapsible=icon]:p-2">
@@ -37,7 +39,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
               <SidebarMenuButton
                 asChild
                 isActive={isNavActive(pathname, to)}
-                tooltip={{ children: label, side: 'right' }}
+                tooltip={{ children: label, side: dir === 'rtl' ? 'left' : 'right' }}
               >
                 <Link to={to} onClick={() => isMobile && setOpenMobile(false)}>
                   <Icon />

@@ -3,11 +3,12 @@ import { Link } from '@tanstack/react-router';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { formatDate } from '@/shared/lib/format';
+import { useLocale } from '@/shared/hooks/use-locale';
 import { itemDetailOptions } from '../-queries/item.queries';
 import { defaultItemSearch } from '../-schemas/item-search.schema';
 
 export function ItemDetails({ itemId }: { itemId: string }) {
+  const { format } = useLocale();
   const { data: item } = useSuspenseQuery(itemDetailOptions(itemId));
 
   return (
@@ -26,7 +27,7 @@ export function ItemDetails({ itemId }: { itemId: string }) {
           <Badge variant={item.status === 'active' ? 'default' : 'secondary'}>
             {item.status === 'active' ? 'Active' : 'Inactive'}
           </Badge>
-          <p className="text-muted-foreground">{formatDate(item.createdAt)}</p>
+          <p className="text-muted-foreground">{format.date(item.createdAt)}</p>
         </CardContent>
       </Card>
     </div>

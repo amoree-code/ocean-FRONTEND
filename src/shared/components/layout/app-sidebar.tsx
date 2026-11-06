@@ -1,7 +1,7 @@
 import { Link, useRouter } from '@tanstack/react-router';
 import { Command } from 'lucide-react';
 import type { ComponentProps } from 'react';
-import { appName } from '@/app/config/app';
+import app from '@/app/config/app.json';
 import {
   Sidebar,
   SidebarContent,
@@ -11,10 +11,12 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/shared/components/ui/sidebar';
+import { useLocale } from '@/shared/hooks/use-locale';
 import { NavMain } from './nav-main';
 
 /** Navigation is generated from each route's staticData.nav; nothing to edit per page. */
 export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) {
+  const { dir } = useLocale();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -36,7 +38,7 @@ export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) 
 
   return (
     <Sidebar
-      side="left"
+      side={dir === 'rtl' ? 'right' : 'left'}
       collapsible="icon"
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
       {...props}
@@ -50,7 +52,7 @@ export function AppSidebar(props: Omit<ComponentProps<typeof Sidebar>, 'side'>) 
                 <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Command className="size-4" />
                 </div>
-                <span className="truncate font-semibold">{appName}</span>
+                <span className="truncate font-semibold">{app.appName}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

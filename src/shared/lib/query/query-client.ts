@@ -1,6 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { reportHttpError } from '../http/error-handler';
-import { toApiError } from '../http/normalize-error';
+import { reportHttpError, toApiError } from '../http/error';
 
 declare module '@tanstack/react-query' {
   interface Register {

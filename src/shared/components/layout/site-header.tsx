@@ -1,6 +1,6 @@
 import { Link, useMatches } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { appName } from '@/app/config/app';
+import app from '@/app/config/app.json';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -22,10 +22,10 @@ export function SiteHeader() {
       return data?.title ?? data?.nav?.label;
     },
   });
-  const title = pageTitle ?? appName;
+  const title = pageTitle ?? app.appName;
 
   useEffect(() => {
-    document.title = pageTitle ? `${title} · ${appName}` : title;
+    document.title = pageTitle ? `${title} · ${app.appName}` : title;
   }, [title, pageTitle]);
 
   return (
@@ -40,7 +40,7 @@ export function SiteHeader() {
           <BreadcrumbList>
             <BreadcrumbItem className="hidden sm:block">
               <Link to="/" className="font-medium">
-                {appName}
+                {app.appName}
               </Link>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden sm:block" />

@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
-import { formatDate } from '@/shared/lib/format';
+import { useLocale } from '@/shared/hooks/use-locale';
 import type { Item } from '../-types/item.types';
 
 interface ItemColumnsOptions {
@@ -19,6 +19,7 @@ interface ItemColumnsOptions {
 
 export function useItemColumns({ onEdit, onDelete }: ItemColumnsOptions): DataTableColumn<Item>[] {
   const column = createColumns<Item>();
+  const { format } = useLocale();
 
   return column.columns([
     column.accessor('name', {
@@ -44,7 +45,7 @@ export function useItemColumns({ onEdit, onDelete }: ItemColumnsOptions): DataTa
     }),
     column.accessor('createdAt', {
       header: 'Created',
-      cell: ({ row }) => formatDate(row.original.createdAt),
+      cell: ({ row }) => format.date(row.original.createdAt),
     }),
     column.display({
       id: 'actions',

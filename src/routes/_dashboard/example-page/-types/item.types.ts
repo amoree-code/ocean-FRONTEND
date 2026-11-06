@@ -1,4 +1,4 @@
-import type { Page } from '@/shared/lib/http/normalize-pagination';
+import type { Page } from '@/shared/lib/http/http-client';
 
 type ItemStatus = 'active' | 'inactive';
 

@@ -1,5 +1,11 @@
 # frontend-template
 
+## 0.2.1
+
+### Patch Changes
+
+- HTTP code is now two files (`http-client.ts` for axios setup, `error.ts` for errors, messages and the global handler). App defaults moved to `app.json`. Added a minimal `LocaleProvider` and `useLocale()` (language, direction, number/date formats) without any translation files.
+
 ## 0.2.0
 
 ### Minor Changes

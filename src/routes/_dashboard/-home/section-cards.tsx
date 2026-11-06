@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { formatCurrency, formatNumber, formatPercent } from '@/shared/lib/format';
+import { useLocale } from '@/shared/hooks/use-locale';
 
 // Demo numbers. Replace with data from a page query.
 const cards = [
@@ -48,16 +48,17 @@ const cards = [
 ] as const;
 
 export function SectionCards() {
+  const { format } = useLocale();
   return (
     <div className="grid grid-cols-1 gap-(--page-gap) *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
       {cards.map((card) => {
         const Icon = card.trend >= 0 ? TrendingUp : TrendingDown;
         const value =
           'currency' in card
-            ? formatCurrency(card.value, card.currency)
+            ? format.currency(card.value, card.currency)
             : 'percent' in card
-              ? formatPercent(card.percent)
-              : formatNumber(card.value);
+              ? format.percent(card.percent)
+              : format.number(card.value);
         return (
           <Card key={card.key} className="@container/card">
             <CardHeader>
@@ -69,7 +70,7 @@ export function SectionCards() {
               <CardAction className="row-span-1">
                 <Badge variant="outline">
                   <Icon />
-                  {formatPercent(card.trend)}
+                  {format.percent(card.trend)}
                 </Badge>
               </CardAction>
             </CardHeader>

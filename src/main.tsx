@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
 import { AppProviders } from '@/app/providers/app-providers';
 import { createAppRouter } from '@/app/router/router';
-import { setHttpErrorHandler } from '@/shared/lib/http/error-handler';
+import { setHttpErrorHandler } from '@/shared/lib/http/error';
 import { createQueryClient } from '@/shared/lib/query/query-client';
 import '@/app/styles/globals.css';
 

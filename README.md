@@ -1,7 +1,7 @@
 # Frontend Template
 
 The starting point for every front-end project: a dashboard template that works with any backend and follows one
-standard design system. It is deliberately neutral: no authentication, roles, translations, mock backend or tests, because
+standard design system. It is deliberately neutral: no authentication, roles, translation library, mock backend or tests, because
 every project needs something different there. It is set up so that both people and AI agents can build on it the same way.
 
 React 19 · Vite · TypeScript (strict) · TanStack Router / Query / Table · React Hook Form + Zod ·
@@ -18,7 +18,7 @@ Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Knip ·
    Switching backends means editing those files, not pages.
 4. **A page owns its code.** Each page's components, services, queries, schemas, and types live next to it.
    Code moves to `shared/` only when two real pages need it. Nothing gets dumped in `utils/`.
-5. **Add what you need, when you need it.** Auth, roles, translations and mocks are not built in. AGENTS.md says where each one goes when a project adds it.
+5. **Add what you need, when you need it.** Auth, roles, translations and mocks are not built in. A small `useLocale()` gives language, direction and number/date formats. AGENTS.md says where each one goes when a project adds it.
 6. **Every state is designed.** Loading, empty, error and denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
@@ -32,7 +32,7 @@ Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Knip ·
 
 - Start a new production-ready front-end in minutes: a sidebar layout, a data table, forms, full HTTP error handling and a not-found page are already there.
 - Give every project the same look and the same patterns, so moving between projects costs nothing.
-- Use logical CSS classes everywhere, so adding RTL later costs nothing.
+- Use logical CSS classes everywhere, so RTL works by adding a language with `dir: rtl` to `app.json`.
 - Stay fast: the entry chunk must stay under a 200 kB gzipped budget (`pnpm size`).
 - Stay maintainable by people and AI agents alike, with the rules written down and checked in CI.
 
@@ -63,7 +63,7 @@ On GitHub: Settings → General → tick **Template repository**, then **Use thi
 Without GitHub, copy the folder without `.git`.
 
 1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set `appName`
-   in `src/app/config/app.ts` and the title in `index.html`.
+   in `src/app/config/app.json` (the other defaults live there too) and the title in `index.html`.
 2. Replace the brand icon in `src/shared/components/layout/app-sidebar.tsx` with the project logo.
 3. Adjust theme tokens in `src/app/styles/tokens.css` and layout tokens in `src/app/styles/layout.css`.
 4. Keep or replace the dashboard shell (below).
@@ -78,8 +78,8 @@ Keep it when the app is a sidebar dashboard. To remove it, replace `routes/_dash
 ## Connect a backend
 
 1. Set `VITE_API_URL` (or `VITE_API_PROXY_TARGET` to proxy `/api` in dev).
-2. Adapt only `src/shared/lib/http/`: `api-config.ts` (base URL, timeout), `normalize-pagination.ts`, `normalize-error.ts`
-   (how the backend reports errors), and `error-messages.ts` (what users read for each error code).
+2. Adapt only `src/shared/lib/http/`: `http-client.ts` (base URL, timeout, pagination shape) and `error.ts`
+   (how the backend reports errors, and what users read for each error code).
 3. Point the page services under `src/routes/**/-services/` at the real endpoints and types.
 4. Decide what a failed request does to the user in `src/main.tsx` (the template shows one toast per error code).
 

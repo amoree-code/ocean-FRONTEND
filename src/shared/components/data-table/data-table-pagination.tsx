@@ -6,18 +6,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { formatNumber } from '@/shared/lib/format';
+import { useLocale } from '@/shared/hooks/use-locale';
 import type { PaginationState } from './data-table.types';
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
 export function DataTablePagination({ pagination }: { pagination: PaginationState }) {
+  const { format } = useLocale();
   const { page, pageSize, total, onPageChange, onPageSizeChange } = pagination;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-3 text-sm">
-      <span className="text-muted-foreground">{formatNumber(total)} total</span>
+      <span className="text-muted-foreground">{format.number(total)} total</span>
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground hidden sm:inline">Rows per page</span>
@@ -31,14 +32,14 @@ export function DataTablePagination({ pagination }: { pagination: PaginationStat
             <SelectContent>
               {PAGE_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
-                  {formatNumber(size)}
+                  {format.number(size)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <span>
-          Page {formatNumber(page)} of {formatNumber(pageCount)}
+          Page {format.number(page)} of {format.number(pageCount)}
         </span>
         <Button
           variant="outline"

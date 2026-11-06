@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group';
+import { useLocale } from '@/shared/hooks/use-locale';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 
 const chartData = [
@@ -120,13 +121,14 @@ const chartData = [
 
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile();
+  const { locale } = useLocale();
   const chartConfig = {
     visitors: { label: 'Visitors' },
     desktop: { label: 'Desktop', color: 'var(--primary)' },
     mobile: { label: 'Mobile', color: 'var(--primary)' },
   } satisfies ChartConfig;
   const formatDay = (value: string) =>
-    new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    new Date(value).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
   const [timeRange, setTimeRange] = React.useState('90d');
 
   React.useEffect(() => {

@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 import { Button } from '@/shared/components/ui/button';
-import { toApiError } from '@/shared/lib/http/normalize-error';
+import { toApiError } from '@/shared/lib/http/error';
 
 export function ErrorView({ error }: { error: unknown }) {
   const router = useRouter();

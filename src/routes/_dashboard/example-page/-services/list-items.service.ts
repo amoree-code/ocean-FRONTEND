@@ -1,5 +1,4 @@
-import { httpClient } from '@/shared/lib/http/http-client';
-import { normalizePage } from '@/shared/lib/http/normalize-pagination';
+import { httpClient, normalizePage } from '@/shared/lib/http/http-client';
 import type { ItemSearch } from '../-schemas/item-search.schema';
 import type { Item, ItemListResponse } from '../-types/item.types';
 
