@@ -90,8 +90,10 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
 - **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (error messages).
   Do not reshape backend data inside pages.
-- **Language and direction** come from `useLocale()` (`{ locale, dir }`), set by `LocaleProvider` in `app/providers/locale-provider.tsx`.
-  The provider only initialises them (props, defaults English / left-to-right); it reads no config or storage. Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
+- **Language and direction** come from `useLocale()` (`{ locale, dir, setLocale }`), provided by `LocaleProvider` in `app/providers/locale-provider.tsx`.
+  The language is changeable at runtime: `setLocale('ar')` updates `<html lang dir>`, Radix and every `useLocale()` reader at once, and is saved in `localStorage`.
+  Any language tag works and the direction comes from the language, so there is no list to maintain. The first language is the saved one, else `defaultLocale` (prop, default `en`).
+  Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
   The template has no translation files: visible text is plain text until a project adds a translation library.
 
 ## HTTP errors
@@ -113,7 +115,7 @@ Nothing shows errors globally, so each place calls `getErrorMessage(error)` once
 - **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
 - **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
-- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`<LocaleProvider dir="rtl">`) works.
+- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLocale('ar')`) works.
   Radix `side`/`align` props do not flip: compute them from `useLocale().dir`.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 

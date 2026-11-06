@@ -18,7 +18,7 @@ Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Knip ·
    Switching backends means editing those files, not pages.
 4. **A page owns its code.** Each page's components, services, queries, schemas, and types live next to it.
    Code moves to `shared/` only when two real pages need it. Nothing gets dumped in `utils/`.
-5. **Add what you need, when you need it.** Auth, roles, translations and mocks are not built in. A minimal `LocaleProvider` + `useLocale()` gives the language and direction. AGENTS.md says where each one goes when a project adds it.
+5. **Add what you need, when you need it.** Auth, roles, translations and mocks are not built in. `LocaleProvider` + `useLocale()` give the language and direction, and `setLocale()` changes them at runtime. AGENTS.md says where each one goes when a project adds it.
 6. **Every state is designed.** Loading, empty, error and denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
@@ -32,7 +32,7 @@ Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Knip ·
 
 - Start a new production-ready front-end in minutes: a sidebar layout, a data table, forms, full HTTP error handling and a not-found page are already there.
 - Give every project the same look and the same patterns, so moving between projects costs nothing.
-- Use logical CSS classes everywhere, so RTL works with `<LocaleProvider dir="rtl">`.
+- Use logical CSS classes everywhere, so RTL works as soon as `setLocale('ar')` (or any RTL language) is called.
 - Stay fast: the entry chunk must stay under a 200 kB gzipped budget (`pnpm size`).
 - Stay maintainable by people and AI agents alike, with the rules written down and checked in CI.
 
