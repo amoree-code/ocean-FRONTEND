@@ -1,6 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
-import type { ParseKeys } from 'i18next';
 import type { LucideIcon } from 'lucide-react';
 import { ErrorView } from '@/shared/components/feedback/error-view';
 import { NotFound } from '@/shared/components/feedback/not-found';
@@ -28,8 +27,8 @@ declare module '@tanstack/react-router' {
   }
   // A page declares its navigation entry here, once.
   interface StaticDataRouteOption {
-    nav?: { label: ParseKeys; icon: LucideIcon; order?: number };
-    /** Page title (translation key) for routes that are not in the sidebar, e.g. detail pages. */
-    title?: ParseKeys;
+    nav?: { label: string; icon: LucideIcon; order?: number };
+    /** Page title for routes that are not in the sidebar, e.g. detail pages. */
+    title?: string;
   }
 }

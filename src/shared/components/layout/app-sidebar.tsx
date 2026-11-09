@@ -21,7 +21,7 @@ export function AppSidebar({
   user,
   ...props
 }: Omit<ComponentProps<typeof Sidebar>, 'side'> & { user?: NavUserData }) {
-  const { t, dir } = useLocale();
+  const { dir } = useLocale();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -32,7 +32,7 @@ export function AppSidebar({
         ? [
             {
               to: route.fullPath,
-              label: t(data.nav.label),
+              label: data.nav.label,
               icon: data.nav.icon,
               order: data.nav.order ?? 100,
             },

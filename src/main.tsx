@@ -6,12 +6,8 @@ import { AppProviders } from '@/app/providers/app-providers';
 import { createAppRouter } from '@/app/router/router';
 import '@/app/styles/globals.css';
 
-// Errors are not shown globally: call getErrorMessage(error) (shared/lib/http/error) in the catch block that handles them.
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
-  },
-});
+// Errors are not shown globally: handle them in the catch block that needs them. Raw backend messages are never shown.
+const queryClient = new QueryClient();
 const router = createAppRouter(queryClient);
 
 const root = document.getElementById('root');

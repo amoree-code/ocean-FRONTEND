@@ -1,100 +1,59 @@
-import i18next from 'i18next';
 import { Direction } from 'radix-ui';
-import { type ReactNode, useEffect, useMemo } from 'react';
-import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
-import ar from '@/shared/lib/locales/ar.json';
-import en from '@/shared/lib/locales/en.json';
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-// Language, text direction and translations for the whole app, built on i18next.
-// English and Arabic ship in shared/lib/locales/*.json. Change the language at runtime with setLocale();
-// the choice is saved in localStorage. To add a language: add shared/lib/locales/<code>.json, then list it in `languages` and `resources` below, and in the switcher.
+// Language and text direction only; there are no translations. To add a language, add a line to LANGS.
 
-type Dir = 'ltr' | 'rtl';
+export type Dir = 'ltr' | 'rtl';
 
-const languages = ['en', 'ar']; // one translation file each, in shared/lib/locales
-const defaultLocale = 'en';
-const storageKey = 'locale';
-const rtlLanguages = new Set(['ar', 'ckb', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi']);
+export const LANGS = [
+  { value: 'en', label: 'English', dir: 'ltr' },
+  { value: 'ar', label: 'العربية', dir: 'rtl' },
+] as const;
 
-// English is the source of truth: t('some.key') is type-checked against en.json.
-declare module 'i18next' {
-  interface CustomTypeOptions {
-    defaultNS: 'translation';
-    resources: { translation: typeof en };
-  }
-}
+export type Lang = (typeof LANGS)[number]['value'];
 
-const directionOf = (locale: string): Dir =>
-  rtlLanguages.has(locale.split('-')[0]?.toLowerCase() ?? '') ? 'rtl' : 'ltr';
+const STORAGE_KEY = 'locale';
 
-/** The tag in canonical form ('ar-EG' stays 'ar-EG'), or null when it is invalid or not a supported language. */
-function validTag(tag: unknown): string | null {
+function loadStoredLang(): Lang {
   try {
-    const canonical = typeof tag === 'string' ? Intl.getCanonicalLocales(tag)[0] : undefined;
-    return canonical && languages.includes(canonical.split('-')[0] ?? '') ? canonical : null;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return LANGS.find((l) => l.value === stored)?.value ?? 'en';
   } catch {
-    return null;
+    return 'en'; // storage unavailable
   }
 }
 
-function readSaved(): string | null {
-  try {
-    return validTag(localStorage.getItem(storageKey));
-  } catch {
-    return null; // storage unavailable
-  }
-}
+type LocaleContextState = {
+  lang: Lang;
+  dir: Dir;
+  setLang: (lang: Lang) => void;
+};
 
-void i18next.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
-  lng: readSaved() ?? defaultLocale,
-  fallbackLng: defaultLocale,
-  supportedLngs: languages,
-  nonExplicitSupportedLngs: true, // ar-EG uses ar
-  interpolation: { escapeValue: false },
-});
+const LocaleContext = createContext<LocaleContextState | undefined>(undefined);
 
-/** Sets <html lang dir>, flips Radix components for RTL, and provides translations to the app. */
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const locale = useLocale().locale;
-  const dir = directionOf(locale);
+  const [lang, setLang] = useState<Lang>(loadStoredLang);
+  const dir = LANGS.find((l) => l.value === lang)?.dir ?? 'ltr';
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = lang;
     document.documentElement.dir = dir;
-  }, [locale, dir]);
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {}
+  }, [lang, dir]);
 
   return (
-    <I18nextProvider i18n={i18next}>
+    <LocaleContext.Provider value={{ lang, dir, setLang }}>
       <Direction.Provider dir={dir}>{children}</Direction.Provider>
-    </I18nextProvider>
+    </LocaleContext.Provider>
   );
 }
 
-/**
- * The one hook for language: `const { t, locale, dir, setLocale } = useLocale()`.
- * `t('common.next')` translates (keys are type-checked against en.json); `setLocale('ar')` switches the language
- * everywhere and remembers it; an invalid or unsupported tag is ignored.
- */
-export function useLocale() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language || defaultLocale;
-  return useMemo(
-    () => ({
-      t,
-      locale,
-      dir: directionOf(locale),
-      setLocale: (next: string) => {
-        const tag = validTag(next);
-        if (!tag) return;
-        try {
-          localStorage.setItem(storageKey, tag);
-        } catch {
-          // storage unavailable: the choice just lasts for this session
-        }
-        void i18n.changeLanguage(tag);
-      },
-    }),
-    [t, locale, i18n],
-  );
-}
+export const useLocale = () => {
+  const context = useContext(LocaleContext);
+  if (context === undefined) {
+    throw new Error('useLocale must be used within a LocaleProvider');
+  }
+  return context;
+};

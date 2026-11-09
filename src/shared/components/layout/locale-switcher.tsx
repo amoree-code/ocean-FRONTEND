@@ -1,5 +1,5 @@
 import { Languages } from 'lucide-react';
-import { useLocale } from '@/app/providers/locale-provider';
+import { LANGS, useLocale } from '@/app/providers/locale-provider';
 import { Button } from '@/shared/components/ui/button';
 import {
   DropdownMenu,
@@ -8,27 +8,21 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
 
-// Each language is shown in its own language, so it stays readable whatever the active one is.
-const languages = [
-  { code: 'en', label: 'English' },
-  { code: 'ar', label: 'العربية' },
-];
-
 export function LocaleSwitcher() {
-  const { t, locale, setLocale } = useLocale();
+  const { lang, setLang } = useLocale();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t('common.language')}>
+        <Button variant="ghost" size="icon" aria-label="Language">
           <Languages />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {languages.map(({ code, label }) => (
+        {LANGS.map(({ value, label }) => (
           <DropdownMenuItem
-            key={code}
-            data-active={locale.split('-')[0] === code}
-            onSelect={() => setLocale(code)}
+            key={value}
+            data-active={lang === value}
+            onSelect={() => setLang(value)}
           >
             {label}
           </DropdownMenuItem>
