@@ -6,10 +6,10 @@ this file is the rules. Follow them even when a shortcut is possible. If a rule 
 something that breaks a rule, stop and ask; do not work around it silently.
 
 The template is deliberately neutral. It ships no authentication, no roles, no mock backend and no
-tests (it does ship English and Arabic through i18next): every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
+tests, no translations (it only ships a `LocaleProvider` for language and direction): every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
-Tailwind v4 + shadcn/ui radix-nova, i18next, axios, Playwright (config only), Biome, Knip, Changesets.
+Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Changesets.
 
 ## Workflow for every task
 
@@ -26,8 +26,8 @@ Tailwind v4 + shadcn/ui radix-nova, i18next, axios, Playwright (config only), Bi
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
 rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/app/config/env.ts`) and the title in `index.html`,
-replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, then add pages by copying `example-page`.
-Delete the `-home` demo content and `example-page` only after the first real pages exist.
+replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, then add pages under `routes/_dashboard/<page>/`.
+Delete the `-home` demo content only after the first real pages exist.
 A project changes tokens and content, not structure.
 
 ## Folder structure (do not deviate)
@@ -45,13 +45,10 @@ src/
 │   ├── __root.tsx
 │   └── _dashboard/               # sidebar-16 layout (route.tsx)
 │       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
-│       └── example-page/         # reference page: copy it for a new page
-│           ├── index.tsx  $itemId.tsx
-│           └── -components -services -queries -schemas -types
+│       └── <page>/               # a new page: index.tsx + -components -services -queries -schemas -types as needed
 └── shared/                       # only code used by 2+ pages
     ├── lib/                      # infrastructure, no UI
-    │   ├── http/    http-client.ts (axios setup), error.ts (getErrorMessage)
-    │   └── locales/ en.json, ar.json (all translations, errors included)
+    │   ├── http/    http-client.ts (axios setup)
     ├── components/
     │   ├── ui/                   # shadcn, generated
     │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
@@ -67,7 +64,7 @@ Where things go:
 
 | Need | Place |
 |---|---|
-| New page or route | `src/routes/_dashboard/<page>/`, copied from `example-page` |
+| New page or route | `src/routes/_dashboard/<page>/` (`index.tsx` plus the `-` folders it needs) |
 | Endpoint call, query, mutation, schema, type of one page | that page's `-services/-queries/-schemas/-types` |
 | Backend shape or error change | `src/shared/lib/http/` only |
 | Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
@@ -89,27 +86,18 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
 - **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
   Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
-- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers) and `error.ts` (which message a failure gets).
+- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers).
   Do not reshape backend data inside pages.
-- **Languages and text.** English and Arabic ship through i18next, set up inside `LocaleProvider` (`app/providers/locale-provider.tsx`) with the texts in
-  `shared/lib/locales/{en,ar}.json`. Components read text with `const { t } = useLocale()` and `t('common.next')`; **no visible text is hardcoded** and every key is added to both files together.
-  Keys are type-checked against `en.json` (English is the source of truth); route `nav.label` / `title` are keys too.
-- **One hook:** `useLocale()` returns `{ t, locale, dir, setLocale }`; there is no separate translation hook. Language and direction come from it. `setLocale('ar')` switches everything at once
-  (`<html lang dir>`, Radix, every `t` text), is saved in `localStorage`, and ignores an unsupported tag. The first language is the saved one, else English.
-  The `LocaleSwitcher` in the header calls it. To add a language: a new `locales/<code>.json`, then list it in `languages` and `resources` in the provider and in the switcher.
-  Format numbers and dates with `toLocaleString(locale)` / `Intl`, not a fixed locale.
-- The `-home` demo content (shadcn dashboard-01) is still plain English: translate it when a project keeps it.
+- **Language and direction.** `LocaleProvider` (`app/providers/locale-provider.tsx`) is the only i18n piece: no i18next, no translation files. Text in components is plain English.
+  `useLocale()` returns `{ lang, dir, setLang }`. `setLang('ar')` switches `<html lang dir>` and Radix direction at once and is saved in `localStorage`.
+  The first language is the saved one, else English. The `LocaleSwitcher` in the header calls it. To add a language: one line in `LANGS` in the provider (the switcher reads it).
+  Format numbers and dates with `toLocaleString(lang)` / `Intl`, not a fixed locale. A project that needs translated text adds a translation library itself and records it here.
 
 ## HTTP errors
 
-Two files in `src/shared/lib/http/`, nothing else:
-
-1. `http-client.ts` is the axios setup (`httpClient`): base URL, timeout, and where a request interceptor for auth would go.
-2. `error.ts` is the handler: `getErrorMessage(error)` returns the message users read, and the wording lives in `shared/lib/locales/*.json` under `errors` (both languages).
-   **Never show raw backend messages**; always go through `getErrorMessage`.
-
-Where the message is shown: **in the `catch` that handles the error** (a form, a button, a mutation's `onError`) and in the route's `ErrorView` for a failed page load.
-Nothing shows errors globally, so each place calls `getErrorMessage(error)` once. Auth-shaped errors (401, 403) get project rules where the project decides (for example the `QueryClient` in `main.tsx`).
+`src/shared/lib/http/http-client.ts` is the only HTTP file: the axios setup (`httpClient`): base URL, timeout, and where a request interceptor for auth would go.
+There is no shared error handler. **Never show raw backend messages**: the `catch` that handles an error (a form, a button, a mutation's `onError`) decides what the user reads.
+A failed page load shows the route's `ErrorView`. Nothing shows errors globally. Auth-shaped errors (401, 403) get project rules where the project decides (for example the `QueryClient` in `main.tsx`).
 
 ## UI rules
 
@@ -119,7 +107,7 @@ Nothing shows errors globally, so each place calls `getErrorMessage(error)` once
 - **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
 - **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
-- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLocale('ar')`) works.
+- Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLang('ar')`) works.
   Radix `side`/`align` props do not flip: compute them from `useLocale().dir`.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
@@ -167,7 +155,7 @@ Never put secrets in files; `.env` holds only the variables listed in `.env.exam
 Run from the repo root and report each result separately, including what you did **not** run:
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm build && pnpm knip && pnpm size
+pnpm typecheck && pnpm lint && pnpm build && pnpm size
 ```
 
 **Tests are temporary.** The template keeps `playwright.config.ts` and `pnpm e2e` but no test files. To verify a change, write specs in `e2e/`

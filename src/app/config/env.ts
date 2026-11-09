@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-// Defaults make the project run right after clone with no .env file.
+// VITE_API_URL is required and must be a full URL: set it in .env (see .env.example).
 const envSchema = z.object({
-  VITE_API_URL: z.string().min(1).default('/api'),
-  /** Shown in the sidebar, the header and the browser title. Also set the title in index.html. */
+  VITE_API_URL: z.string().url(),
   VITE_APP_NAME: z.string().min(1).default('Dashboard Template'),
 });
 

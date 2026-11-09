@@ -121,14 +121,14 @@ const chartData = [
 
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile();
-  const { locale } = useLocale();
+  const { lang } = useLocale();
   const chartConfig = {
     visitors: { label: 'Visitors' },
     desktop: { label: 'Desktop', color: 'var(--primary)' },
     mobile: { label: 'Mobile', color: 'var(--primary)' },
   } satisfies ChartConfig;
   const formatDay = (value: string) =>
-    new Date(value).toLocaleDateString(locale, {
+    new Date(value).toLocaleDateString(lang, {
       month: 'short',
       day: 'numeric',
     });
