@@ -14,7 +14,7 @@ import { useLocale } from '@/provider/locale-provider';
 export function NotFound() {
   const { t } = useLocale();
   return (
-    <Empty>
+    <Empty className="min-h-svh">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <FileQuestion />

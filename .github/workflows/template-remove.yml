@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         part: [example, home, all]
-    env:
-      VITE_API_URL: http://localhost:5173/api
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
