@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_dashboard/')({
   component: HomePage,
 });
 
-// Reference home built from the shadcn dashboard-01 block. Plain-English demo data: `pnpm template:remove home` deletes it.
+// Reference home built from the shadcn dashboard-01 block. Plain-English demo data: delete `-home/` and write the project's own.
 function HomePage() {
   const { t } = useLocale();
   return (

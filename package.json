@@ -73,7 +73,6 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "ci": "pnpm typecheck && pnpm lint && pnpm build && pnpm size",
-    "template:remove": "node scripts/template-remove.mjs",
     "prepare": "lefthook install || true"
   },
   "size-limit": [

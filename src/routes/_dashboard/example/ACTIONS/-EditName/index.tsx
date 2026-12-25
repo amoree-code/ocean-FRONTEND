@@ -1,7 +1,5 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
-import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,9 +12,9 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { keysQuery } from '@/lib/query';
 import { useLocale } from '@/provider/locale-provider';
-import { apiErrorKey } from '@/shared/helpers/apiErrors';
-import { keysQuery } from '@/shared/helpers/keys';
+import { useValidatedForm } from '@/shared/handlers/validationError';
 import type { ExampleAction, ExampleActionProps } from '../../CRUD/-list/type';
 import { type EditExampleNameValues, editExampleNameSchema } from './schema';
 import { updateExampleName } from './services';
@@ -24,10 +22,7 @@ import { updateExampleName } from './services';
 function EditExampleName({ item, onClose }: ExampleActionProps) {
   const { t } = useLocale();
   const queryClient = useQueryClient();
-  const form = useForm<EditExampleNameValues>({
-    resolver: zodResolver(editExampleNameSchema(t)),
-    defaultValues: { name: item.name },
-  });
+  const form = useValidatedForm(editExampleNameSchema, { name: item.name });
   const { errors } = form.formState;
   const update = useMutation({
     mutationFn: ({ name }: EditExampleNameValues) => updateExampleName(item.id, name),
@@ -65,7 +60,6 @@ function EditExampleName({ item, onClose }: ExampleActionProps) {
               />
               <FieldError errors={[errors.name]} />
             </Field>
-            {update.error ? <FieldError>{t(apiErrorKey(update.error))}</FieldError> : null}
           </FieldGroup>
           <DialogFooter>
             <Button

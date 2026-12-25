@@ -9,8 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LANGS } from '@/lib/i18n';
 import { useLocale } from '@/provider/locale-provider';
-import { LANGS } from '@/shared/helpers/languages';
 
 /**
  * The language menu. The button names the current language in that language, so someone who

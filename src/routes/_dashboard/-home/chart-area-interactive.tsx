@@ -22,8 +22,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useIsMobile } from '@/lib/use-mobile';
 import { useLocale } from '@/provider/locale-provider';
-import { useIsMobile } from '@/shared/hooks/use-mobile';
 
 const chartData = [
   { date: '2024-04-01', desktop: 222, mobile: 150 },

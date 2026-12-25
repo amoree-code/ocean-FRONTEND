@@ -1,14 +1,14 @@
 import { Direction } from 'radix-ui';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { i18n, type TranslationKey } from '@/lib/i18n';
 import {
   type Dir,
-  dirOf,
+  i18n,
+  LANGS,
   type Lang,
   loadStoredLang,
   storeLang,
-  tagOf,
-} from '@/shared/helpers/languages';
+  type TranslationKey,
+} from '@/lib/i18n';
 
 /** What `t` is, for code that takes it as an argument (schema factories). */
 export type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -29,8 +29,7 @@ const LocaleContext = createContext<LocaleContextState | undefined>(undefined);
 // `i18next` directly, so a project can move its translations (Tolgee, a CDN) without touching call sites.
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(loadStoredLang);
-  const dir = dirOf(lang);
-  const locale = tagOf(lang);
+  const { dir, tag: locale } = LANGS.find(({ value }) => value === lang) ?? LANGS[0];
 
   useEffect(() => {
     document.documentElement.lang = locale;

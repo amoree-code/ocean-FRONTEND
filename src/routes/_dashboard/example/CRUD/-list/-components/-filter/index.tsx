@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FilterBar } from '@/components/common/FilterBar';
+import { ALL, FilterBar } from '@/components/common/FilterBar';
 import { Field, FieldLabel } from '@/components/ui/field';
 import {
   Select,
@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useLocale } from '@/provider/locale-provider';
-import { ALL } from '@/shared/schemas/querySchema';
 import type { ExampleFilter } from '../../schema';
 import { EXAMPLE_STATUSES } from '../../type';
 

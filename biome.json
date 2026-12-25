@@ -7,7 +7,7 @@
       "!dist",
       "!.claude/worktrees",
       "!src/components/ui",
-      "!src/shared/hooks/use-mobile.ts"
+      "!src/lib/use-mobile.ts"
     ]
   },
   "formatter": {

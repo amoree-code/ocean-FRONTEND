@@ -27,7 +27,7 @@ Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Bi
 When asked to start a project, follow the "Start a new project" checklist in README.md:
 rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
 replace the brand icon in `components/sidebar/AppSidebar.tsx`, `routes/_auth/route.tsx` and `public/favicon.svg`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
-Copy the shape of `routes/_dashboard/example/`, then run `pnpm template:remove example` (and `home`, and `login` when the project has no sign-in) once the first real pages exist.
+Copy the shape of `routes/_dashboard/example/`, then delete the demo parts (see "Removing the demo parts") once the first real pages exist.
 A project changes tokens and content, not structure.
 
 ## Folder structure (do not deviate)
@@ -38,22 +38,21 @@ src/
 ├── env.ts                        # env variables and their defaults (zod-validated)
 ├── styles.css                    # entry stylesheet + the shadcn theme
 ├── routeTree.gen.ts              # generated, never edit
-├── lib/            axios.ts (the instance), i18n.ts (the i18next setup)
+├── lib/            axios.ts (the instance), query.ts (the query client, ALL query keys), pagination.ts (baseQuery, Paginated<T>),
+│                   i18n.ts (the languages, the i18next setup), use-mobile.ts (shadcn's hook)
 ├── locales/        en.json ar.json (one flat file per language)
 ├── provider/       root-provider.tsx, locale-provider.tsx (exports useLocale), query, theme
 ├── styles/         tokens.css (project colours), layout.css (spacing, sizes)
 ├── components/
 │   ├── ui/                       # shadcn, generated (vendor: excluded from Biome)
-│   ├── common/                   # AppEmpty AppError AppNotFound AppPagination AppSkeleton AppToaster
+│   ├── common/                   # AppState (EmptyState, ErrorState, PageError, PageNotFound), AppSkeleton, AppPagination, AppToaster
 │   │                             # DataTable tableFeatures tableTypes FilterBar PageHeader StatusBadge
 │   ├── sidebar/                  # AppSidebar, NavMain, NavUser, sidebarData.ts (the nav)
 │   └── SiteHeader.tsx LangSwitcher.tsx ThemeToggle.tsx
-├── shared/                       # app-wide, feature-agnostic
-│   ├── helpers/    keys.ts (ALL query keys), apiErrors.ts, languages.ts, mainScroll.ts
-│   ├── hooks/      use-mobile.ts
-│   ├── schemas/    querySchema.ts (baseQuery, the ALL sentinel)
-│   ├── services/   (when needed) option lists two features share
-│   └── types/      pagination.ts (Paginated<T>), router.ts
+├── shared/
+│   └── handlers/                 # the two ways an error is shown
+│       ├── validationError.ts    # the form refused it: text under the field
+│       └── backendError.ts       # the backend refused it: a toast
 └── routes/                       # file-based routes
     ├── __root.tsx
     ├── _auth/
@@ -75,7 +74,7 @@ src/
             └── $param/           # a page of one row, with the same shape inside
 ```
 
-Outside `src/`: `public/` (files served as they are, such as `favicon.svg`), `scripts/template-remove.mjs`, `playwright.config.ts`, `.changeset/`, `.github/workflows/`,
+Outside `src/`: `public/` (files served as they are, such as `favicon.svg`), `playwright.config.ts`, `.changeset/`, `.github/workflows/`,
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
@@ -86,11 +85,11 @@ Where things go:
 | A list, its filters, its type | that feature's `CRUD/-list/` |
 | A create form | that feature's `CRUD/-created/` |
 | Any other operation on a row | a new `ACTIONS/-PascalVerb/` folder, plus one line in `RowActions.tsx` |
-| A query key | `src/shared/helpers/keys.ts`, never an inline string |
+| A query key | `keysQuery` in `src/lib/query.ts`, never an inline string |
 | A sidebar entry | `src/components/sidebar/sidebarData.ts` |
 | A text | a key in every file of `src/locales/` |
-| An option list two features need | `src/shared/services/` |
-| Backend shape or error change | `src/lib/axios.ts`, `src/shared/helpers/apiErrors.ts`, `src/shared/types/pagination.ts` |
+| An option list two features need | `src/lib/<name>.ts` |
+| Backend shape or error change | `src/lib/axios.ts`, `src/shared/handlers/backendError.ts`, `src/lib/pagination.ts` |
 | Reusable UI used by 2+ features | `src/components/common/` |
 | Base UI component | shadcn into `src/components/ui` |
 | A signed-out page | `src/routes/_auth/<page>/`, with its form in `-components/` |
@@ -99,7 +98,7 @@ Where things go:
 | Theme · extra colours · spacing | `src/styles.css` · `src/styles/tokens.css` · `src/styles/layout.css` |
 
 Forbidden: other top-level folders under `src/`; `store/`, `utils/` or `constants/` folders; feature code inside
-`shared/` or `components/common/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are
+`shared/`, `lib/` or `components/common/`; anything but error handlers inside `shared/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are
 real routes (`CRUD/` and `ACTIONS/` are the two deliberate exceptions and contain no route files).
 If a rule blocks a task, stop and ask instead of inventing a new location. Keep this tree in sync when you add a folder (and tell the user).
 
@@ -112,13 +111,13 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   A leaf imports the feature's shapes from `CRUD/-list/type.ts`, which also holds the feature's action contract.
 - **Query keys** come from `keysQuery`: `[keysQuery.ListX, params]` for the list, and a mutation invalidates `[keysQuery.ListX]`.
 - **`useQuery` and `useMutation` are written inline** where they are used: no `queryOptions` factories, no route loaders.
-  A list renders its skeleton, `ErrorView` or empty state from `isLoading`, `isError` or an empty array. The skeleton is `TableSkeleton`
-  with the list's own `columns`, inside the page, so the header and filters never jump. A paged list uses `keepPreviousData` and dims while it refetches.
+  A list renders `TableSkeleton`, `ErrorState` (with the query's `refetch` as `onRetry`) or its empty text from `isLoading`, `isError` or an empty array,
+  inside the page, so the header and filters never jump. A paged list uses `keepPreviousData` and dims while it refetches.
 - **Row actions.** Each `ACTIONS/` folder exports one action object (id, icon, `labelKey`, `Component`); `RowActions.tsx` lists them and renders
   the open one outside the menu. An action gets the row and `onClose`, nothing else.
 - **Tables** go through `DataTable` with columns from `createColumns<T>()`. Paging and sorting are the server's; register a table feature in `tableFeatures.ts` only when it is used.
 - **Services are plain async functions** on the shared axios instance: no hooks, no toasts, no navigation, no own instance.
-- **Backend shapes** keep the backend's field names. A different envelope is adapted in `shared/types/pagination.ts` and `lib/axios.ts`, never inside a feature.
+- **Backend shapes** keep the backend's field names. A different envelope is adapted in `lib/pagination.ts` and `lib/axios.ts`, never inside a feature.
 - **Environment variables** are read from `env` (`src/env.ts`), never from `import.meta.env` (the devtools switch in `__root.tsx` is the one exception); a new one is added there and to `.env.example`.
 - **Search params own the filters.** `CRUD/-list/schema.ts` extends `baseQuery` and is passed to `validateSearch` as it is
   (zod 4 needs no adapter). A new filter resets to page 1; the page size survives.
@@ -128,7 +127,7 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   `index.tsx`, `schema.ts`, `services.ts`, `type.ts`, `helpers.ts`.
 - **Exports and imports.** Named exports only (config files excepted). Import across folders with `@/`, inside a feature with relative paths.
 - **TypeScript** is strict, with unchecked index access on: no `any`, no `@ts-ignore`, no `!` to silence a possible `undefined`. Derive form and filter types with `z.infer`.
-- **Forms** are react-hook-form + `zodResolver`, with one `Field` per input (`FieldLabel`, the input with its placeholder, `FieldError`), `noValidate` on the form and `aria-invalid` on the input.
+- **Forms** use `useValidatedForm(schema, defaultValues)` (react-hook-form + zod), with one `Field` per input (`FieldLabel`, the input with its placeholder, `FieldError`), `noValidate` on the form and `aria-invalid` on the input.
   A schema whose messages the user reads is a factory that takes `t`: `createExampleSchema(t)`. Buttons are disabled while the request runs, and closing a dialog resets its form.
 - **Comments** say why, not what. Keep them short, and update them with the code they describe.
 
@@ -140,21 +139,26 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 - A new key is written in every language in the same change, in natural Arabic, not word for word. Parameters are `{{name}}`.
 - Email, phone, code and URL inputs are `dir="ltr"` in every language.
 - `useLocale()` returns `{ lang, dir, locale, setLang, t }`. Format numbers and dates with `toLocaleString(locale)` / `Intl`.
-- **Add a language:** one line in `LANGS` (`shared/helpers/languages.ts`), its file in `src/locales/`, its import in `lib/i18n.ts`.
+- **Add a language:** in `lib/i18n.ts`, one line in `LANGS` and the import of its file in `src/locales/`.
 
-## HTTP errors
+## Errors: two handlers
 
-`src/lib/axios.ts` is the axios setup. `apiErrorKey(error)` in `src/shared/helpers/apiErrors.ts` maps the status to a general
-message key (`errors.network`, `errors.forbidden`...); show it with `t(apiErrorKey(error))`. **Never show raw backend messages.**
-The code that handles an error (a form, a mutation's `onError`) shows the message; a failed page load shows `ErrorView`. Nothing shows errors globally.
+| What failed | Shown as | Handler |
+|---|---|---|
+| **Validation**: the form's schema refused it, nothing was sent | text under the field (`FieldError`) | `useValidatedForm` in `shared/handlers/validationError.ts` |
+| **Backend**: any failed request, or no answer | a toast | `handleBackendError` in `shared/handlers/backendError.ts` |
 
-Inside a dialog with a form the message is a `FieldError` under the fields; an action without a form uses `toast.error`.
+- **The backend handler is middleware.** `lib/query.ts` gives it to the query client, so it runs once for every failed query and mutation.
+  Never write an `onError`, a `try/catch` or a `toast.error` for a request in a page, and always make requests through `useQuery` or `useMutation`.
+- It maps the status to a general message key (`errors.network`, `errors.forbidden`...). **Never show raw backend messages.** A new status or error code is one line there.
+- A list that could not load also shows `ErrorState`, a card with "Try again"; the toast says why. A form stays open and keeps what was typed.
+- Only a temporary failure (no answer, 5xx) is retried by itself.
 
 ## UI rules
 
 - **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/components/ui`.
   Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping, or style its `data-slot` in `layout.css`.
-  Look for an official component before writing markup: a panel is a `Card`, an empty state is `Empty`, a form field is `Field`.
+  Look for an official component before writing markup: a panel is a `Card`, an empty, error or not-found state comes from `AppState`, a form field is `Field`.
   The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above. Read it with `shadcn view <block>` and place its parts by hand, as `_auth/login/` does with `login-03`.
 - **Spacing comes from tokens** in `src/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components. No arbitrary values (`w-[150px]`) outside `ui/` and the demo `-home/`.
@@ -167,8 +171,7 @@ Inside a dialog with a form the message is a `FieldError` under the fields; an a
 - **Dialogs.** A dialog's form is `className="contents"`, so it takes the dialog's own gap and footer. Deleting, or anything that cannot be undone, asks first in an `AlertDialog` that names the record.
   Every `SelectContent` is `position="popper"`, or the list covers its field.
 - **Dialog footers are slim**: `layout.css` sets their padding (`--dialog-footer-padding-y`) and keeps the buttons in one row; every footer button is `size="sm"`.
-- **Toasts** go through `AppToaster` (call `toast` from `sonner`): top end corner, below the header. `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`.
-  A toast says what changed (its own key) and on what (`description`: the record's name). Never pass `style` or `toastOptions` to the `Toaster`. **Status colours** go through `StatusBadge`.
+- **Toasts** go through `AppToaster`: top end corner, below the header. A page calls only `toast.success`; errors have their handler. A success toast says what changed (its own key) and on what (`description`: the record's name). Never pass `style` or `toastOptions` to the `Toaster`. **Status colours** go through `StatusBadge`.
 - **Every field has a placeholder**, a translated key that says what to enter or choose (`example.placeholders.name`: "Enter a name"), on inputs, textareas, selects and search boxes.
   It never replaces the label. An example value that is not words, such as `m@example.com`, needs no key. The one exception is a control that always holds a value, such as the page size.
 - **The hand cursor** is on every button, menu item and select item, set once in `layout.css`; do not add `cursor-pointer` in components.
@@ -179,7 +182,7 @@ Inside a dialog with a form the message is a `FieldError` under the fields; an a
 
 Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 
-- **App shell.** The window never scrolls. Only the `SidebarInset` (`#main-content`, see `shared/helpers/mainScroll.ts`) scrolls,
+- **App shell.** The window never scrolls. Only the `SidebarInset` (`#main-content`) scrolls,
   so the header and the fixed sidebar never drift from the page. Do not add `h-screen`/`overflow` scroll containers to pages,
   and do not make the window scroll again. `sticky` elements inside a page stick relative to `#main-content`.
 - **Scroll reset and restore** are handled by the router (`scrollToTopSelectors` + `data-scroll-restoration-id`); do not scroll manually on navigation.
@@ -200,16 +203,20 @@ These depend on the project, so the template leaves their places empty. Add one 
 
 | Need | Place |
 |---|---|
-| Sign-in, session | `shared/helpers/auth/` (token, refresh), interceptors in `lib/axios.ts` (one shared refresh on 401), `shared/hooks/use-self/`, a schema and service beside `routes/_auth/login/` (it ships as the look only), the guard in `_dashboard/route.tsx` `beforeLoad` |
-| Roles, permissions | `shared/helpers/auth/permissions.ts`: one map, read by the guards, the sidebar and the row actions |
+| Sign-in, session | `lib/auth/` (token, refresh), interceptors in `lib/axios.ts` (one shared refresh on 401), a `use-self` hook beside it, a schema and service beside `routes/_auth/login/` (it ships as the look only), the guard in `_dashboard/route.tsx` `beforeLoad` |
+| Roles, permissions | `lib/auth/permissions.ts`: one map, read by the guards, the sidebar and the row actions |
 | WebSocket | `provider/ws-provider.tsx`, mounted in `root-provider.tsx`, its URL in `env.ts` |
 | Mock backend | MSW in a removable `src/mocks/` folder, never mock flags inside components |
 
 ## Removing the demo parts
 
-`pnpm template:remove example`, `home`, `login` or `all`. It deletes the part's files, its sidebar, query-key and translation lines, and the
-ui components and packages nothing else imports, then runs Biome and the type check. It needs a clean git tree, so git can undo it.
-When you change `example/`, `-home/` or `_auth/`, update `PARTS` in `scripts/template-remove.mjs`; CI removes each part and builds the rest.
+By hand, one at a time, then `pnpm lint:fix && pnpm typecheck`:
+
+| Part | Delete | Then remove its lines |
+|---|---|---|
+| Example | `routes/_dashboard/example/` | its entry in `sidebarData.ts` and the icon only it imports, `ListExample` in `lib/query.ts`, `example.*` and `nav.example` in `locales/` |
+| Demo home | `routes/_dashboard/-home/` | its imports in `routes/_dashboard/index.tsx`; `pnpm remove recharts vaul @dnd-kit/core @dnd-kit/modifiers @dnd-kit/sortable @dnd-kit/utilities`, and `chart`, `drawer`, `tabs`, `toggle-group`, `toggle`, `checkbox` in `components/ui/` when nothing else imports them |
+| Login | `routes/_auth/` | `login.*` in `locales/` |
 
 ## Generated or protected files
 
@@ -241,8 +248,7 @@ pnpm typecheck && pnpm lint && pnpm build && pnpm size
 **Tests are temporary.** The template keeps `playwright.config.ts` and `pnpm e2e` but no test files. To verify a change, write specs in `e2e/`
 (stub the API with `page.route`), run `pnpm e2e`, then **delete the specs** (and `test-results/`) before you commit. Do not commit test files.
 A UI change is verified only after looking at it in the browser (desktop and mobile, light and dark) and saying which of those you checked.
-Check Arabic (right to left) as well as English.
-When you touch a removable part, also run `pnpm template:remove <part>` in a scratch clone. Every pull request needs a changeset (see above).
+Check Arabic (right to left) as well as English. Every pull request needs a changeset (see above).
 
 ## Working rules
 
@@ -261,7 +267,7 @@ When you touch a removable part, also run `pnpm template:remove <part>` in a scr
 - Hardcode colors, spacing or user-facing text.
 - Read `import.meta.env` outside `src/env.ts`, or create a second axios instance.
 - Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...).
-- Reshape backend data inside a feature, show a raw backend error, or toast an error a page already shows itself.
+- Reshape backend data inside a feature, show a raw backend error, or handle a request's error in a page.
 - Import from another feature, or put feature code in `shared/` or `components/common/`.
 - Write secrets into any file, or echo `.env` values.
 - Edit generated files, or bypass a failing check instead of fixing it.
