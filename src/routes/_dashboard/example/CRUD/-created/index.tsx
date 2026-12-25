@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,20 +14,17 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { keysQuery } from '@/lib/query';
 import { useLocale } from '@/provider/locale-provider';
-import { apiErrorKey } from '@/shared/helpers/apiErrors';
-import { keysQuery } from '@/shared/helpers/keys';
-import { type CreateExampleValues, createExampleSchema } from './schema';
+import { useValidatedForm } from '@/shared/handlers/validationError';
+import { createExampleSchema } from './schema';
 import { createExample } from './services';
 
 export function CreateExample() {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const form = useForm<CreateExampleValues>({
-    resolver: zodResolver(createExampleSchema(t)),
-    defaultValues: { name: '' },
-  });
+  const form = useValidatedForm(createExampleSchema, { name: '' });
   const { errors } = form.formState;
   const create = useMutation({
     mutationFn: createExample,
@@ -38,7 +33,6 @@ export function CreateExample() {
 
   const close = () => {
     setOpen(false);
-    create.reset();
     form.reset();
   };
 
@@ -77,7 +71,6 @@ export function CreateExample() {
               />
               <FieldError errors={[errors.name]} />
             </Field>
-            {create.error ? <FieldError>{t(apiErrorKey(create.error))}</FieldError> : null}
           </FieldGroup>
           <DialogFooter>
             <Button

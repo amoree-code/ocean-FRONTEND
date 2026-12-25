@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { ErrorView } from '@/components/common/AppError';
 import { TableSkeleton } from '@/components/common/AppSkeleton';
+import { ErrorState } from '@/components/common/AppState';
 import { DataTable } from '@/components/common/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { createColumns, type DataTableColumn } from '@/components/common/tableFeatures';
@@ -18,6 +18,7 @@ interface ListExampleProps {
   isFetching: boolean;
   isLoading: boolean;
   isError: boolean;
+  onRetry: () => void;
 }
 
 export function ListExample({
@@ -26,6 +27,7 @@ export function ListExample({
   isFetching,
   isLoading,
   isError,
+  onRetry,
 }: ListExampleProps) {
   const { t, locale } = useLocale();
 
@@ -68,8 +70,8 @@ export function ListExample({
     [t, locale],
   );
 
-  if (isLoading) return <TableSkeleton columns={columns} rows={pagination.pageSize} />;
-  if (isError) return <ErrorView />;
+  if (isLoading) return <TableSkeleton rows={pagination.pageSize} />;
+  if (isError) return <ErrorState onRetry={onRetry} />;
 
   return (
     <div className={isFetching ? 'opacity-60 transition-opacity' : undefined}>

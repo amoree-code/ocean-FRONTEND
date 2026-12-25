@@ -102,7 +102,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { useIsMobile } from '@/lib/use-mobile';
 
 // New in v9: declare the features this table uses — anything you don't
 // register is tree-shaken out of the bundle.

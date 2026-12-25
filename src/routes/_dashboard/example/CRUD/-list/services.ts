@@ -1,4 +1,4 @@
-import type { Paginated } from '@/shared/types/pagination';
+import type { Paginated } from '@/lib/pagination';
 import { exampleStore } from '../../-data';
 import type { ExampleFilter } from './schema';
 import type { ExampleItem } from './type';

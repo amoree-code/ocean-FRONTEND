@@ -30,6 +30,7 @@
   "not_found.description": "الصفحة التي تبحث عنها غير موجودة.",
   "not_found.go_home": "العودة إلى الرئيسية",
   "errors.page_failed": "حدث خطأ ما",
+  "errors.page_failed_help": "حاول مرة أخرى، أو عُد بعد قليل.",
   "errors.try_again": "حاول مرة أخرى",
   "errors.network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك.",
   "errors.bad_request": "بعض البيانات غير صحيحة.",

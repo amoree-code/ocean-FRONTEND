@@ -15,7 +15,7 @@
     "ui": "@/components/ui",
     "utils": "@/lib/utils",
     "lib": "@/lib",
-    "hooks": "@/shared/hooks"
+    "hooks": "@/lib"
   },
   "rtl": true
 }

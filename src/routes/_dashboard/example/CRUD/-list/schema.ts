@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseQuery } from '@/shared/schemas/querySchema';
+import { baseQuery } from '@/lib/pagination';
 import { EXAMPLE_STATUSES } from './type';
 
 /** Filters and paging live in the URL: this is the shape of `?page=2&name=item&status=ACTIVE`. */

@@ -45,6 +45,11 @@
   cursor: pointer;
 }
 
+/* An open dialog switches off clicks on the rest of the page; a toast above it still closes. */
+[data-sonner-toast] {
+  pointer-events: auto;
+}
+
 /* A slim action bar under every dialog, its buttons in one row on a phone too.
    Outside any layer: it has to win over the padding utilities on the official footers. */
 [data-slot="dialog-footer"],

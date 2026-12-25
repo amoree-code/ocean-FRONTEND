@@ -30,6 +30,7 @@
   "not_found.description": "The page you are looking for does not exist.",
   "not_found.go_home": "Go home",
   "errors.page_failed": "Something went wrong",
+  "errors.page_failed_help": "Try again, or come back in a moment.",
   "errors.try_again": "Try again",
   "errors.network": "Could not reach the server. Check your connection.",
   "errors.bad_request": "Some of the data is not valid.",
