@@ -26,7 +26,7 @@ Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Bi
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
 rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
-replace the brand icon in `components/sidebar/AppSidebar.tsx`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
+replace the brand icon in `components/sidebar/AppSidebar.tsx`, `routes/_auth/route.tsx` and `public/favicon.svg`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
 Copy the shape of `routes/_dashboard/example/`, then run `pnpm template:remove example` (and `home`, and `login` when the project has no sign-in) once the first real pages exist.
 A project changes tokens and content, not structure.
 
@@ -75,7 +75,7 @@ src/
             └── $param/           # a page of one row, with the same shape inside
 ```
 
-Outside `src/`: `scripts/template-remove.mjs`, `playwright.config.ts`, `.changeset/`, `.github/workflows/`,
+Outside `src/`: `public/` (files served as they are, such as `favicon.svg`), `scripts/template-remove.mjs`, `playwright.config.ts`, `.changeset/`, `.github/workflows/`,
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
