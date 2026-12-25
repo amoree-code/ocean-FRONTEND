@@ -1,7 +1,7 @@
 name: Template removal
 on:
   push:
-    branches: [main]
+    branches: [development, main]
   pull_request:
 
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [example, home, all]
+        part: [example, home, login, all]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

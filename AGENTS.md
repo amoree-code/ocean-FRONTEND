@@ -14,7 +14,7 @@ Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Bi
 ## Workflow for every task
 
 1. **Understand.** Read only the files the task touches. Use this file to know where things live.
-2. **Branch.** Work on a branch, never on `main`.
+2. **Branch.** Start from `development` (`feat/…`, `fix/…`, `chore/…`). Never work on `main`.
 3. **Plan.** For anything larger than a one-line fix, state a one-line plan first. Ask one question at a time when the request is ambiguous.
 4. **Change.** Make the smallest change that solves it, in the place this file says it belongs, matching the surrounding style.
 5. **Verify.** Run the Definition of done. For UI, look at it in a browser.
@@ -56,6 +56,9 @@ src/
 │   └── types/      pagination.ts (Paginated<T>), router.ts
 └── routes/                       # file-based routes
     ├── __root.tsx
+    ├── _auth/
+    │   ├── route.tsx             # the signed-out page around the form
+    │   └── login/                # /login: shadcn login-03, the look only (removable)
     └── _dashboard/
         ├── route.tsx             # the sidebar shell
         ├── index.tsx + -home/    # demo home (removable)
@@ -133,9 +136,10 @@ The code that handles an error (a form, a mutation's `onError`) shows the messag
 
 - **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/components/ui`.
   Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping.
-  The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above.
+  The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above. Read it with `shadcn view <block>` and place its parts by hand, as `_auth/login/` does with `login-03`.
 - **Spacing comes from tokens** in `src/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
+- **Fonts.** Latin text is Geist, Arabic is IBM Plex Sans Arabic, chosen per letter by the one `--font-sans` stack in `src/styles.css`. Letter spacing is off in Arabic (`layout.css`), because it breaks joined letters.
 - **Colors** only from theme tokens in `src/styles.css` and `src/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
 - Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLang('ar')`) works.
   Radix `side` (left/right) does not flip: compute it from `useLocale().dir`. `align` (start/end) already flips; pass it as written.
@@ -167,16 +171,16 @@ These depend on the project, so the template leaves their places empty. Add one 
 
 | Need | Place |
 |---|---|
-| Sign-in, session | `shared/helpers/auth/` (token, refresh), interceptors in `lib/axios.ts` (one shared refresh on 401), `shared/hooks/use-self/`, pages under `routes/_auth/`, the guard in `_dashboard/route.tsx` `beforeLoad` |
+| Sign-in, session | `shared/helpers/auth/` (token, refresh), interceptors in `lib/axios.ts` (one shared refresh on 401), `shared/hooks/use-self/`, a schema and service beside `routes/_auth/login/` (it ships as the look only), the guard in `_dashboard/route.tsx` `beforeLoad` |
 | Roles, permissions | `shared/helpers/auth/permissions.ts`: one map, read by the guards, the sidebar and the row actions |
 | WebSocket | `provider/ws-provider.tsx`, mounted in `root-provider.tsx`, its URL in `env.ts` |
 | Mock backend | MSW in a removable `src/mocks/` folder, never mock flags inside components |
 
 ## Removing the demo parts
 
-`pnpm template:remove example`, `home` or `all`. It deletes the part's files, its sidebar, query-key and translation lines, and the
+`pnpm template:remove example`, `home`, `login` or `all`. It deletes the part's files, its sidebar, query-key and translation lines, and the
 ui components and packages nothing else imports, then runs Biome and the type check. It needs a clean git tree, so git can undo it.
-When you change `example/` or `-home/`, update `PARTS` in `scripts/template-remove.mjs`; CI removes each part and builds the rest.
+When you change `example/`, `-home/` or `_auth/`, update `PARTS` in `scripts/template-remove.mjs`; CI removes each part and builds the rest.
 
 ## Generated or protected files
 
@@ -184,12 +188,16 @@ Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.ya
 (written by Changesets), and `src/components/ui/*` (shadcn vendor code; wrap it instead).
 Never put secrets in files; `.env` holds only the variables listed in `.env.example` (report key names, never values).
 
-## Changesets and pull requests
+## Branches, changesets and releases
+
+- **`development`** holds all the work; **`main`** holds released code. Feature branches open their pull request into `development`,
+  and `development` opens one into `main` to release. The README has the picture.
 
 - Every pull request carries exactly the changesets for its changes: `pnpm changeset` (patch/minor/major plus one user-facing line).
   A PR with nothing user-facing (CI, tooling, refactor, docs) uses `pnpm changeset --empty`. The `Changeset` workflow fails a PR without one.
 - Bump guide: **patch** = fix, **minor** = new feature or visible UI change, **major** = breaking change to structure, rules or adapters.
 - Merging to `main` makes the `Release` workflow open a **Version Packages** PR (`pnpm version-packages`: it bumps the version in `package.json` and writes `CHANGELOG.md`).
+  Merging that one tags the version, publishes a GitHub release, and merges `main` back into `development`.
   Do not bump `package.json` versions or edit `CHANGELOG.md` yourself unless the owner asks you to apply the changesets locally.
 
 ## Definition of done
@@ -212,7 +220,7 @@ Every pull request needs a changeset (see above).
 - Keep changes small and match the surrounding style (Biome formats; run `pnpm lint:fix`).
 - Tell the user what was verified versus assumed. Never claim a check passed without running it.
 - Ask before deleting files or folders, adding a dependency, or changing a rule in this file.
-- Git: work on a branch, never on `main`; do not push, merge or rewrite history without explicit approval.
+- Git: work on a branch from `development`, never on `main`; do not push, merge or rewrite history without explicit approval.
 
 ## Never
 

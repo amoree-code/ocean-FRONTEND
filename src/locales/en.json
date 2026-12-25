@@ -61,5 +61,20 @@
   "example.toast.created": "Item created",
   "example.toast.name_changed": "Name changed",
   "example.toast.deleted": "Item deleted",
-  "example.validation.name_required": "Enter a name."
+  "example.validation.name_required": "Enter a name.",
+  "login.title": "Welcome back",
+  "login.description": "Login with your Apple or Google account",
+  "login.with_apple": "Login with Apple",
+  "login.with_google": "Login with Google",
+  "login.or": "Or continue with",
+  "login.email": "Email",
+  "login.password": "Password",
+  "login.forgot_password": "Forgot your password?",
+  "login.submit": "Login",
+  "login.no_account": "Don't have an account?",
+  "login.sign_up": "Sign up",
+  "login.agree": "By clicking continue, you agree to our",
+  "login.terms": "Terms of Service",
+  "login.and": "and",
+  "login.privacy": "Privacy Policy"
 }

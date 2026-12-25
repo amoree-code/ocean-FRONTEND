@@ -56,20 +56,20 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | `pnpm size` | bundle budget |
 | `pnpm e2e` | Playwright, only while verifying a change: write specs in `e2e/`, run them, then delete them |
 | `pnpm ci` | everything CI runs, in order |
-| `pnpm template:remove <example\|home\|all>` | delete a demo part, with its packages |
+| `pnpm template:remove <example\|home\|login\|all>` | delete a demo part, with its packages |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
 
 On GitHub: Settings → General → tick **Template repository**, then **Use this template** creates a clean copy with no history.
-Without GitHub, copy the folder without `.git`.
+Without GitHub, copy the folder without `.git`. Then create the `development` branch: all work starts there.
 
 1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set the app name
    as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
 2. Replace the brand icon in `src/components/sidebar/AppSidebar.tsx` with the project logo.
 3. Adjust theme tokens in `src/styles.css` and `src/styles/tokens.css`, and layout tokens in `src/styles/layout.css`.
 4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `keys.ts` and the locale files.
-5. Commit, then run `pnpm template:remove all` to drop the example and the demo home.
+5. Commit, then run `pnpm template:remove all` to drop the example, the demo home and the login page (keep login with `example` and `home` instead).
 6. Copy `.env.example` to `.env`, then connect the backend (below).
 
 ## Connect a backend
@@ -91,6 +91,25 @@ They are not built in. [AGENTS.md](AGENTS.md) ("Adding what the template leaves 
 ## Changes and releases
 
 Every pull request includes a changeset: run `pnpm changeset`, or `pnpm changeset --empty` when nothing user-facing changed.
-CI fails a pull request without one. Merging to `main` opens a **Version Packages** pull request that bumps the version and
-writes `CHANGELOG.md`; merging that pull request is the release. One-time setup per repository: Settings → Actions → General →
+CI fails a pull request without one.
+
+```mermaid
+flowchart LR
+  F["feature branch<br/>+ changeset"] -->|pull request, CI| D[development]
+  D -->|pull request, CI| M[main]
+  M -->|changesets waiting| V["Version Packages<br/>pull request"]
+  V -->|merge| R["tag + GitHub release"]
+  R -.->|merged back| D
+```
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `ci.yml` | every pull request, pushes to `development` and `main` | types, lint, build, size; a pull request into `main` must come from `development` |
+| `changeset-check.yml` | every pull request | fails without a changeset |
+| `template-remove.yml` | the template repository only | each demo part comes out cleanly |
+| `release.yml` | pushes to `main` | Version Packages, then the tag, the GitHub release and the merge back |
+
+GitHub does not start the checks of the Version Packages pull request by itself: open it and choose **Approve workflows to run**.
+Hosting is the project's choice; its deploy job goes in `release.yml` after `release`.
+One-time setup per repository: Settings → Actions → General →
 "Allow GitHub Actions to create and approve pull requests".

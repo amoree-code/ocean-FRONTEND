@@ -1,4 +1,4 @@
-// Removes a demo part of the template: `pnpm template:remove <example|home|all>`.
+// Removes a demo part of the template: `pnpm template:remove <example|home|login|all>`.
 // It deletes the part's files, its sidebar, query-key and translation entries, and then the
 // ui components and packages nothing else imports. Undo it with git.
 import { execFileSync } from 'node:child_process';
@@ -29,6 +29,12 @@ const PARTS = {
     },
     translations: /^(example\.|nav\.example$)/,
     ui: ['alert-dialog'],
+    packages: [],
+  },
+  login: {
+    paths: ['src/routes/_auth'],
+    translations: /^login\./,
+    ui: [],
     packages: [],
   },
   home: {

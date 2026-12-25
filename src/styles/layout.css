@@ -9,6 +9,12 @@
   --page-gap: 1.5rem;
 }
 
+/* Arabic letters join: any letter spacing breaks a word apart. */
+:lang(ar) {
+  --tracking-tight: 0em;
+  --tracking-widest: 0em;
+}
+
 @media (min-width: 64rem) {
   :root {
     --page-padding-x: 2rem;
