@@ -1,7 +1,7 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
-import type { RouterContext } from '@/app/router/router-context';
-import { Toaster } from '@/shared/components/ui/sonner';
+import { AppToaster } from '@/components/common/AppToaster';
+import type { RouterContext } from '@/shared/types/router';
 
 // Devtools overlay content, so they are opt-in: set VITE_DEVTOOLS=true.
 const Devtools =
@@ -26,7 +26,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => (
     <>
       <Outlet />
-      <Toaster richColors />
+      <AppToaster />
       {Devtools ? (
         <Suspense>
           <Devtools />

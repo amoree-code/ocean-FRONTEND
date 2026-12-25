@@ -1,6 +1,5 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { useLocale } from '@/app/providers/locale-provider';
-import { Badge } from '@/shared/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardAction,
@@ -8,7 +7,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/shared/components/ui/card';
+} from '@/components/ui/card';
+import { useLocale } from '@/provider/locale-provider';
 
 const percent = {
   style: 'percent',

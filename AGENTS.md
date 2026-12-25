@@ -5,11 +5,11 @@ These rules apply to every AI coding agent working in this template or in a proj
 this file is the rules. Follow them even when a shortcut is possible. If a rule blocks the task, or the user asks for
 something that breaks a rule, stop and ask; do not work around it silently.
 
-The template is deliberately neutral. It ships no authentication, no roles, no mock backend and no
-tests, no translations (it only ships a `LocaleProvider` for language and direction): every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
+The template is deliberately neutral. It ships no authentication, no roles, no WebSocket, no mock backend and
+no tests: every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
-Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Changesets.
+Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Biome, Changesets.
 
 ## Workflow for every task
 
@@ -25,9 +25,9 @@ Tailwind v4 + shadcn/ui radix-nova, axios, Playwright (config only), Biome, Chan
 ## Starting a new project from this template
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
-rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/app/config/env.ts`) and the title in `index.html`,
-replace the brand icon in `app-sidebar.tsx`, retune `tokens.css`/`layout.css`, then add pages under `routes/_dashboard/<page>/`.
-Delete the `-home` demo content only after the first real pages exist.
+rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
+replace the brand icon in `components/sidebar/AppSidebar.tsx`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
+Copy the shape of `routes/_dashboard/example/`, then run `pnpm template:remove example` (and `home`) once the first real pages exist.
 A project changes tokens and content, not structure.
 
 ## Folder structure (do not deviate)
@@ -35,111 +35,150 @@ A project changes tokens and content, not structure.
 ```text
 src/
 ├── main.tsx                      # entry: query client, router, providers
+├── env.ts                        # env variables and their defaults (zod-validated)
+├── styles.css                    # entry stylesheet + the shadcn theme
 ├── routeTree.gen.ts              # generated, never edit
-├── app/                          # app wiring only, no feature code
-│   ├── config/    env.ts (env variables and their defaults)
-│   ├── providers/ app, query, theme, locale providers (locale-provider.tsx also exports useLocale)
-│   ├── router/    router.tsx router-context.ts route-pending.tsx (+ StaticData typing)
-│   └── styles/    globals.css tokens.css layout.css
-├── routes/                       # file-based routes; pages own their code
-│   ├── __root.tsx
-│   └── _dashboard/               # sidebar-16 layout (route.tsx)
-│       ├── index.tsx + -home/    # reference home from shadcn dashboard-01: replace with the project's widgets
-│       └── <page>/               # a new page: index.tsx + -components -services -queries -schemas -types as needed
-└── shared/                       # only code used by 2+ pages
-    ├── lib/                      # infrastructure, no UI
-    │   ├── http/    http-client.ts (axios setup)
-    ├── components/
-    │   ├── ui/                   # shadcn, generated
-    │   ├── data-table/           # TanStack Table v9 wrapper (server-side paging/sorting)
-    │   ├── layout/               # app-sidebar, site-header, nav-main, nav-user, dashboard-layout, main-scroll, theme-toggle
-    │   └── feedback/             # not-found, error-view, empty-state
-    └── hooks/                    # use-mobile (shadcn)
+├── lib/            axios.ts (the instance), i18n.ts (the i18next setup)
+├── locales/        en.json ar.json (one flat file per language)
+├── provider/       root-provider.tsx, locale-provider.tsx (exports useLocale), query, theme
+├── styles/         tokens.css (project colours), layout.css (spacing, sizes)
+├── components/
+│   ├── ui/                       # shadcn, generated (vendor: excluded from Biome)
+│   ├── common/                   # AppEmpty AppError AppNotFound AppPagination AppSkeleton AppToaster
+│   │                             # DataTable tableFeatures tableTypes FilterBar PageHeader StatusBadge
+│   ├── sidebar/                  # AppSidebar, NavMain, NavUser, sidebarData.ts (the nav)
+│   └── SiteHeader.tsx LangSwitcher.tsx ThemeToggle.tsx
+├── shared/                       # app-wide, feature-agnostic
+│   ├── helpers/    keys.ts (ALL query keys), apiErrors.ts, languages.ts, mainScroll.ts
+│   ├── hooks/      use-mobile.ts
+│   ├── schemas/    querySchema.ts (baseQuery, the ALL sentinel)
+│   ├── services/   (when needed) option lists two features share
+│   └── types/      pagination.ts (Paginated<T>), router.ts
+└── routes/                       # file-based routes
+    ├── __root.tsx
+    └── _dashboard/
+        ├── route.tsx             # the sidebar shell
+        ├── index.tsx + -home/    # demo home (removable)
+        └── <feature>/            # `example/` is the reference (removable)
+            ├── index.tsx         # THE route: validateSearch, useQuery, composes the pieces below
+            ├── -components/      # only what two leaves of this feature share
+            ├── CRUD/
+            │   ├── -list/        # index.tsx services.ts schema.ts type.ts helpers.ts
+            │   │                 # -components/{-filter/index.tsx, RowActions.tsx}
+            │   └── -created/     # index.tsx schema.ts services.ts
+            ├── ACTIONS/
+            │   └── -PascalVerb/  # index.tsx schema.ts services.ts: one folder per action
+            └── $param/           # a page of one row, with the same shape inside
 ```
 
-Outside `src/`: `playwright.config.ts`, `.changeset/`, `.github/workflows/` (CI, changeset check, release),
+Outside `src/`: `scripts/template-remove.mjs`, `playwright.config.ts`, `.changeset/`, `.github/workflows/`,
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` (generated, never edit by hand).
 
 Where things go:
 
 | Need | Place |
 |---|---|
-| New page or route | `src/routes/_dashboard/<page>/` (`index.tsx` plus the `-` folders it needs) |
-| Endpoint call, query, mutation, schema, type of one page | that page's `-services/-queries/-schemas/-types` |
-| Backend shape or error change | `src/shared/lib/http/` only |
-| Reusable UI used by 2+ pages | `src/shared/components/<group>/` |
-| Base UI component | shadcn into `src/shared/components/ui` |
-| App name, API URL, other env variables and their defaults | `src/app/config/env.ts` (+ `.env.example`) |
-| Spacing, colors | `src/app/styles/layout.css`, `tokens.css` |
+| New page | `src/routes/_dashboard/<feature>/` (`index.tsx` + `CRUD/` + `ACTIONS/`) |
+| A list, its filters, its type | that feature's `CRUD/-list/` |
+| A create form | that feature's `CRUD/-created/` |
+| Any other operation on a row | a new `ACTIONS/-PascalVerb/` folder, plus one line in `RowActions.tsx` |
+| A query key | `src/shared/helpers/keys.ts`, never an inline string |
+| A sidebar entry | `src/components/sidebar/sidebarData.ts` |
+| A text | a key in every file of `src/locales/` |
+| An option list two features need | `src/shared/services/` |
+| Backend shape or error change | `src/lib/axios.ts`, `src/shared/helpers/apiErrors.ts`, `src/shared/types/pagination.ts` |
+| Reusable UI used by 2+ features | `src/components/common/` |
+| Base UI component | shadcn into `src/components/ui` |
+| App name, API URL, other env variables | `src/env.ts` (+ `.env.example`) |
+| Theme · extra colours · spacing | `src/styles.css` · `src/styles/tokens.css` · `src/styles/layout.css` |
 
-Forbidden: new top-level folders under `src/`; global `api/`, `services/`, `store/`, `types/`, `utils/`, `helpers/` or `constants/` folders;
-page code inside `shared/`; feature code inside `app/`; domain types in `shared/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are real routes.
+Forbidden: other top-level folders under `src/`; `store/`, `utils/` or `constants/` folders; feature code inside
+`shared/` or `components/common/`; components inside `lib/`; files under `routes/` without the `-` prefix unless they are
+real routes (`CRUD/` and `ACTIONS/` are the two deliberate exceptions and contain no route files).
 If a rule blocks a task, stop and ask instead of inventing a new location. Keep this tree in sync when you add a folder (and tell the user).
 
 ## Architecture rules
 
-- **Page ownership.** A page lives in `src/routes/<layout>/<page>/` and owns `-components/ -services/ -queries/ -schemas/ -types/`.
-  Folders and files prefixed with `-` are not routes. A page never imports from another page.
-- **Shared admission.** Move code to `src/shared` only when two real pages use it, it has no page knowledge, and one clear name.
-  No `helpers.ts` / `utils.ts` dumping grounds.
-- **State owners, one each.** Server data: TanStack Query. Filters, paging, sorting: router search params (zod schema in the page).
-  Forms: react-hook-form. Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
-- **Services = transport only.** `-services/*` call `httpClient` and return typed data: no hooks, no toasts, no navigation, no own axios instance.
-  Queries use `queryOptions` + a key factory; writes are mutations that invalidate through the page key factory.
-- **Backend adaptation lives only in `src/shared/lib/http/`:** `http-client.ts` (base URL, timeout, headers).
-  Do not reshape backend data inside pages.
-- **Language and direction.** `LocaleProvider` (`app/providers/locale-provider.tsx`) is the only i18n piece: no i18next, no translation files. Text in components is plain English.
-  `useLocale()` returns `{ lang, dir, setLang }`. `setLang('ar')` switches `<html lang dir>` and Radix direction at once and is saved in `localStorage`.
-  The first language is the saved one, else English. The `LocaleSwitcher` in the header calls it. To add a language: one line in `LANGS` in the provider (the switcher reads it).
-  Format numbers and dates with `toLocaleString(lang)` / `Intl`, not a fixed locale. A project that needs translated text adds a translation library itself and records it here.
+- **Feature ownership.** A feature owns everything it needs. Its `index.tsx` is the only route: it validates the search
+  params, runs the list query and composes the filter, the create form and the list. Features never import each other's folders.
+- **Every CRUD and ACTIONS leaf is self-contained:** its own `index.tsx`, `services.ts` and `schema.ts`, even when two leaves
+  call the same endpoint. An action renders its own dialog and form; never factor two actions into one shared dialog.
+  A leaf imports the feature's shapes from `CRUD/-list/type.ts`, which also holds the feature's action contract.
+- **`useQuery` and `useMutation` are written inline** where they are used: no `queryOptions` factories, no route loaders.
+  A list renders its skeleton, `ErrorView` or empty state from `isLoading`, `isError` or an empty array.
+- **Services are plain async functions** on the shared axios instance: no hooks, no toasts, no navigation, no own instance.
+- **Search params own the filters.** `CRUD/-list/schema.ts` extends `baseQuery` and is passed to `validateSearch` as it is
+  (zod 4 needs no adapter). A new filter resets to page 1; the page size survives.
+- **State owners, one each.** Server data: TanStack Query. Filters and paging: search params. Forms: react-hook-form + zod.
+  Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
+- **File names.** Components are `PascalCase.tsx` with named exports; logic is `camelCase.ts`; a leaf's files are exactly
+  `index.tsx`, `schema.ts`, `services.ts`, `type.ts`, `helpers.ts`.
+- **Forms.** A schema whose messages the user reads is a factory that takes `t`: `createExampleSchema(t)`.
+
+## Language and text
+
+- **Every user-facing text is a key**, translated with `useLocale().t(key)`. No text in components (the demo `-home/` is the one exception).
+  Never import `i18next` in a component: `LocaleProvider` wraps it, so a project can move to Tolgee or a CDN by changing `lib/i18n.ts` and the provider only.
+- Keys are flat and dot-separated by feature: `example.create.title`. A key missing from any language is a type error, and so is a typo in `t('...')`.
+- `useLocale()` returns `{ lang, dir, locale, setLang, t }`. Format numbers and dates with `toLocaleString(locale)` / `Intl`.
+- **Add a language:** one line in `LANGS` (`shared/helpers/languages.ts`), its file in `src/locales/`, its import in `lib/i18n.ts`.
 
 ## HTTP errors
 
-`src/shared/lib/http/http-client.ts` is the only HTTP file: the axios setup (`httpClient`): base URL, timeout, and where a request interceptor for auth would go.
-There is no shared error handler. **Never show raw backend messages**: the `catch` that handles an error (a form, a button, a mutation's `onError`) decides what the user reads.
-A failed page load shows the route's `ErrorView`. Nothing shows errors globally. Auth-shaped errors (401, 403) get project rules where the project decides (for example the `QueryClient` in `main.tsx`).
+`src/lib/axios.ts` is the axios setup. `apiErrorKey(error)` in `src/shared/helpers/apiErrors.ts` maps the status to a general
+message key (`errors.network`, `errors.forbidden`...); show it with `t(apiErrorKey(error))`. **Never show raw backend messages.**
+The code that handles an error (a form, a mutation's `onError`) shows the message; a failed page load shows `ErrorView`. Nothing shows errors globally.
 
 ## UI rules
 
-- **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/shared/components/ui`.
+- **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/components/ui`.
   Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping.
   The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above.
-- **Spacing comes from tokens** in `src/app/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
+- **Spacing comes from tokens** in `src/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
   Do not hardcode page padding or section gaps in components.
-- **Colors** only from theme tokens in `src/app/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
+- **Colors** only from theme tokens in `src/styles.css` and `src/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
 - Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLang('ar')`) works.
-  Radix `side`/`align` props do not flip: compute them from `useLocale().dir`.
+  Radix `side` (left/right) does not flip: compute it from `useLocale().dir`. `align` (start/end) already flips; pass it as written.
+- **Every list page filters through `FilterBar`**: a search box, a "Filters" sheet, Reset. The page keeps the draft; the URL holds the applied values.
+- **Toasts** go through `AppToaster` (call `toast` from `sonner`). `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`. **Status colours** go through `StatusBadge`.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
-## Optional module: dashboard shell (`routes/_dashboard/route.tsx`, `shared/components/layout`)
+## Dashboard shell (`routes/_dashboard/route.tsx`, `components/sidebar`)
 
 Follows the shadcn `sidebar-16` structure; do not change it without being asked.
 
-- **App shell.** The window never scrolls. Only the `SidebarInset` (`#main-content`, see `layout/main-scroll.ts`) scrolls,
+- **App shell.** The window never scrolls. Only the `SidebarInset` (`#main-content`, see `shared/helpers/mainScroll.ts`) scrolls,
   so the header and the fixed sidebar never drift from the page. Do not add `h-screen`/`overflow` scroll containers to pages,
   and do not make the window scroll again. `sticky` elements inside a page stick relative to `#main-content`.
 - **Scroll reset and restore** are handled by the router (`scrollToTopSelectors` + `data-scroll-restoration-id`); do not scroll manually on navigation.
 - **Sidebar.** `collapsible="icon"`: collapsed shows icons with tooltips and its state persists in the `sidebar_state` cookie.
-  Navigation is generated from each route's `staticData.nav` (`label`, `icon`, `order`); never hardcode nav items.
+  Navigation is `sidebarData.ts`: one line per page, with the label's key.
   The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
-- **Brand.** The brand mark lives in `SidebarHeader` in `app-sidebar.tsx`; projects replace the icon, not the structure.
-- **User widget.** `SidebarFooter` shows `NavUser` (avatar, name, email) when `DashboardLayout` gets a `user`; `routes/_dashboard/route.tsx` passes a placeholder until the project has real auth.
-- **Header.** Page title comes from the deepest route's `staticData.title` or `nav.label`; header actions (theme) stay at the end.
-- **Remove:** replace `routes/_dashboard/route.tsx` with the project's own layout and delete `shared/components/layout` and `ui/sidebar.tsx`.
+- **Brand.** The brand mark lives in `SidebarHeader` in `AppSidebar.tsx`; projects replace the icon, not the structure.
+- **User widget.** `SidebarFooter` shows `NavUser` (avatar, name, email) when `AppSidebar` gets a `user`; `routes/_dashboard/route.tsx` passes a placeholder until the project has real auth.
+- **Header.** The page title is the label of the sidebar entry the path belongs to; header actions (language, theme) stay at the end.
 
 ## Adding what the template leaves out
 
-The template has no auth, roles or mocks. When a project needs one, add it in the place that already exists for it, and add its rules to this file:
+These depend on the project, so the template leaves their places empty. Add one where it belongs, and add its rules to this file:
 
-- **Authentication:** token storage and a request interceptor in `src/shared/lib/http/` (or a new `src/shared/lib/auth/`), the 401 reaction in `main.tsx`,
-  a guard in the layout route's `beforeLoad`, login pages under a new `routes/_auth/` layout.
-- **More languages:** see "Languages and text" above.
-- **Mock backend:** MSW in a removable `src/mocks/` folder, never mock flags inside components.
+| Need | Place |
+|---|---|
+| Sign-in, session | `shared/helpers/auth/` (token, refresh), interceptors in `lib/axios.ts` (one shared refresh on 401), `shared/hooks/use-self/`, pages under `routes/_auth/`, the guard in `_dashboard/route.tsx` `beforeLoad` |
+| Roles, permissions | `shared/helpers/auth/permissions.ts`: one map, read by the guards, the sidebar and the row actions |
+| WebSocket | `provider/ws-provider.tsx`, mounted in `root-provider.tsx`, its URL in `env.ts` |
+| Mock backend | MSW in a removable `src/mocks/` folder, never mock flags inside components |
+
+## Removing the demo parts
+
+`pnpm template:remove example`, `home` or `all`. It deletes the part's files, its sidebar, query-key and translation lines, and the
+ui components and packages nothing else imports, then runs Biome and the type check. It needs a clean git tree, so git can undo it.
+When you change `example/` or `-home/`, update `PARTS` in `scripts/template-remove.mjs`; CI removes each part and builds the rest.
 
 ## Generated or protected files
 
 Never edit by hand: `src/routeTree.gen.ts` (run `pnpm typecheck`), `pnpm-lock.yaml`, `CHANGELOG.md`
-(written by Changesets), and `src/shared/components/ui/*` (shadcn vendor code; wrap it instead).
+(written by Changesets), and `src/components/ui/*` (shadcn vendor code; wrap it instead).
 Never put secrets in files; `.env` holds only the variables listed in `.env.example` (report key names, never values).
 
 ## Changesets and pull requests
@@ -175,10 +214,10 @@ Every pull request needs a changeset (see above).
 ## Never
 
 - Add another UI library, state store, router, HTTP client or CSS approach.
-- Hardcode colors, spacing or nav items.
+- Hardcode colors, spacing or user-facing text.
 - Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...).
-- Reshape backend data inside a page, show a raw backend error, or toast an error a page already shows itself.
-- Import from another page, or put page code in `shared/` or feature code in `app/`.
+- Reshape backend data inside a feature, show a raw backend error, or toast an error a page already shows itself.
+- Import from another feature, or put feature code in `shared/` or `components/common/`.
 - Write secrets into any file, or echo `.env` values.
 - Edit generated files, or bypass a failing check instead of fixing it.
 - Commit test files.

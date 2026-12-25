@@ -1,0 +1,28 @@
+name: Template removal
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # The demo parts must come out cleanly. Only the template itself has them to remove.
+  remove:
+    if: github.repository == 'amoree-code/ocean-frontend'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [example, home, all]
+    env:
+      VITE_API_URL: http://localhost:5173/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm template:remove ${{ matrix.part }}
+      - run: pnpm lint
+      - run: pnpm build

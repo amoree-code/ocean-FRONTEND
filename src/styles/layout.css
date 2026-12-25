@@ -1,0 +1,65 @@
+/* Layout spacing tokens, spacing between page sections and around the page.
+   Change them here; components only reference the variables. */
+:root {
+  --layout-sidebar-width: 16rem;
+  --layout-header-height: 3.5rem;
+  --page-padding-x: 1.5rem;
+  --page-padding-y: 1.5rem;
+  --page-gap: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --page-padding-x: 2rem;
+    --page-padding-y: 2rem;
+    --page-gap: 2rem;
+  }
+}
+
+/* Content area of every dashboard page. */
+@utility page-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--page-gap);
+  padding-inline: var(--page-padding-x);
+  padding-block: var(--page-padding-y);
+}
+
+/* Horizontal inset that matches page-container (header, toolbars). */
+@utility page-inset-x {
+  padding-inline: var(--page-padding-x);
+}
+
+/* A dialog never grows past the screen: its content scrolls instead.
+   Set here, on the official dialog's slot, so components/ui stays identical to the registry.
+   In the base layer, so a className on DialogContent still wins. */
+@layer base {
+  [data-slot="dialog-content"] {
+    max-height: 90svh;
+    overflow-y: auto;
+  }
+
+  /* The official select lists its items edge to edge; inset them like a combobox list
+     (CommandGroup's p-1), so every dropdown reads the same. */
+  [data-slot="select-content"] > [data-radix-select-viewport] {
+    padding: 0.25rem;
+  }
+
+  /* Toasts in the theme's status colours instead of Sonner's own palette, in light and dark.
+     Set on the toast itself: Sonner defines these on the toaster, so the nearer value wins. */
+  [data-sonner-toast][data-rich-colors="true"] {
+    --success-bg: color-mix(in oklab, var(--success) 12%, var(--popover));
+    --success-border: color-mix(in oklab, var(--success) 35%, var(--border));
+    --success-text: var(--success);
+    --warning-bg: color-mix(in oklab, var(--warning) 12%, var(--popover));
+    --warning-border: color-mix(in oklab, var(--warning) 35%, var(--border));
+    --warning-text: var(--warning);
+    --error-bg: color-mix(in oklab, var(--destructive) 12%, var(--popover));
+    --error-border: color-mix(in oklab, var(--destructive) 35%, var(--border));
+    --error-text: var(--destructive);
+    --info-bg: var(--popover);
+    --info-border: var(--border);
+    --info-text: var(--popover-foreground);
+  }
+}

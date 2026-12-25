@@ -1,11 +1,11 @@
 # Frontend Template
 
 The starting point for every front-end project: a dashboard template that works with any backend and follows one
-standard design system. It is deliberately neutral: no authentication, roles, mock backend or tests, because
+standard design system. It is deliberately neutral: no authentication, roles, WebSocket, mock backend or tests, because
 every project needs something different there. It is set up so that both people and AI agents can build on it the same way.
 
 React 19 · Vite · TypeScript (strict) · TanStack Router / Query / Table · React Hook Form + Zod ·
-Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Changesets
+Tailwind v4 + shadcn/ui · axios · i18next · Playwright (config only) · Biome · Changesets
 
 ## Philosophy
 
@@ -14,16 +14,17 @@ Tailwind v4 + shadcn/ui · axios · Playwright (config only) · Biome · Changes
 2. **Standard over custom.** Use the official tool before building one: shadcn/ui for components, TanStack for
    routing, data and tables, React Hook Form for forms. No other UI library, no global store, no second router.
 3. **Backend-agnostic by design.** Pages never know the backend's shape. All adaptation (pagination, errors) lives in a few
-   adapters in `src/shared/lib/http/`. The HTTP code is two files: the axios setup and one error handler that returns the message to show.
+   files: `src/lib/axios.ts`, `src/shared/helpers/apiErrors.ts` and `src/shared/types/pagination.ts`.
    Switching backends means editing those files, not pages.
-4. **A page owns its code.** Each page's components, services, queries, schemas, and types live next to it.
-   Code moves to `shared/` only when two real pages need it. Nothing gets dumped in `utils/`.
-5. **Add what you need, when you need it.** Auth, roles and mocks are not built in. A `LocaleProvider` handles language and direction: `useLocale()` gives `lang`, `dir` and `setLang()` (no translations are included). AGENTS.md says where each one goes when a project adds it.
+4. **A feature owns its code.** Its list and create form live in `CRUD/`, every other operation in its own `ACTIONS/` folder.
+   Code moves to `shared/` only when two real features need it. Nothing gets dumped in `utils/`.
+5. **Add what you need, when you need it.** Auth, roles, WebSocket and mocks are not built in; AGENTS.md says where each one goes.
+   Text is translated with i18next behind one hook: `useLocale()` gives `t`, `lang`, `dir`, `locale` and `setLang()`.
 6. **Every state is designed.** Loading, empty, error and denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
-8. **Delete freely.** The demo home and the example page can each be removed without breaking the rest.
-9. **Verified, not assumed.** Type checks, lint, a dead-code check and a bundle-size budget
+8. **Delete freely.** `pnpm template:remove` takes out the demo home and the example feature without breaking the rest, and CI proves it.
+9. **Verified, not assumed.** Type checks, lint and a bundle-size budget
    gate every change. Changesets record every change.
 10. **Ready for AI.** [AGENTS.md](AGENTS.md) holds the rules every AI agent follows here, so AI-written code matches
     hand-written code.
@@ -55,6 +56,7 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | `pnpm size` | bundle budget |
 | `pnpm e2e` | Playwright, only while verifying a change: write specs in `e2e/`, run them, then delete them |
 | `pnpm ci` | everything CI runs, in order |
+| `pnpm template:remove <example\|home\|all>` | delete a demo part, with its packages |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
@@ -63,35 +65,28 @@ On GitHub: Settings → General → tick **Template repository**, then **Use thi
 Without GitHub, copy the folder without `.git`.
 
 1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set the app name
-   as `VITE_APP_NAME` (default in `src/app/config/env.ts`) and the title in `index.html`.
-2. Replace the brand icon in `src/shared/components/layout/app-sidebar.tsx` with the project logo.
-3. Adjust theme tokens in `src/app/styles/tokens.css` and layout tokens in `src/app/styles/layout.css`.
-4. Keep or replace the dashboard shell (below).
-5. Add pages as `routes/_dashboard/<page>/index.tsx`, with `-components -services -queries -schemas -types` folders only as the page needs them. Replace the reference home (shadcn `dashboard-01`, adapted in `routes/_dashboard/-home/`) with the project's own widgets. The home was added with `npx shadcn@latest add dashboard-01`, then moved into the folder structure with plain text; do not re-run that command, it writes files outside the folder structure.
+   as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
+2. Replace the brand icon in `src/components/sidebar/AppSidebar.tsx` with the project logo.
+3. Adjust theme tokens in `src/styles.css` and `src/styles/tokens.css`, and layout tokens in `src/styles/layout.css`.
+4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `keys.ts` and the locale files.
+5. Commit, then run `pnpm template:remove all` to drop the example and the demo home.
 6. Copy `.env.example` to `.env`, then connect the backend (below).
-
-## Optional module: dashboard shell
-
-Keep it when the app is a sidebar dashboard. To remove it, replace `routes/_dashboard/route.tsx` and delete `shared/components/layout`
-(details in [AGENTS.md](AGENTS.md)).
 
 ## Connect a backend
 
 1. Set `VITE_API_URL` to the backend's full URL (required, validated as a URL). To avoid CORS in dev, keep `http://localhost:5173/api` and set `VITE_API_PROXY_TARGET` to the backend so Vite proxies `/api`.
-2. Adapt only `src/shared/lib/http/http-client.ts` (base URL, timeout, headers).
-3. Point the page services under `src/routes/**/-services/` at the real endpoints and types.
-4. Decide what a failed request does to the user in the `catch` that handles it.
+2. Adapt `src/lib/axios.ts` (base URL, headers), `src/shared/types/pagination.ts` (the list envelope) and `src/shared/helpers/apiErrors.ts` (error shapes).
+3. Write each feature's `services.ts` files against the real endpoints. The example's keep their data in memory and show the axios call in a comment.
 
 ## HTTP errors
 
-`src/shared/lib/http/http-client.ts` is the axios setup. There is no shared error handler: a failed page load shows the route's error view; everywhere else the
-`catch` that handles the error decides what users read (raw backend text is never shown). Details in [AGENTS.md](AGENTS.md) under "HTTP errors".
+`t(apiErrorKey(error))` gives the message for any failed request; raw backend text is never shown. A failed page load shows `ErrorView`.
 
-## Adding auth, roles or mocks
+## Adding auth, roles, WebSocket or mocks
 
 They are not built in. [AGENTS.md](AGENTS.md) ("Adding what the template leaves out") says where each one goes.
 
-**Remove a page:** delete `src/routes/_dashboard/<page>`, then run `pnpm typecheck`.
+**Remove a page:** delete `src/routes/_dashboard/<feature>` and its lines in `sidebarData.ts`, `keys.ts` and the locale files, then run `pnpm typecheck`.
 
 ## Changes and releases
 

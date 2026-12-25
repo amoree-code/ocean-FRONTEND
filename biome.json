@@ -6,7 +6,7 @@
       "!**/routeTree.gen.ts",
       "!dist",
       "!.claude/worktrees",
-      "!src/shared/components/ui",
+      "!src/components/ui",
       "!src/shared/hooks/use-mobile.ts"
     ]
   },
