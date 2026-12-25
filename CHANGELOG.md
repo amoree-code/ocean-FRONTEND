@@ -1,5 +1,20 @@
 # frontend-template
 
+## 1.0.0
+
+### Major Changes
+
+- 7d3bd41: The folder structure is now the one the dashboards share: every feature has `CRUD/` and `ACTIONS/`, with `lib/`, `provider/`, `components/` and `shared/` at the top of `src/`. Text goes through i18next behind `useLocale().t()`, with typed keys in English and Arabic. New shared pieces: filter bar, page header, status badge, skeletons, toaster and general API error messages. An in-memory example feature shows the pattern, and `pnpm template:remove <example|home|login|all>` takes the demo parts out. The sidebar has labelled groups, sections that open to show their pages and a clearer active row; toasts appear in the top corner, and dialog footers are slimmer.
+
+### Minor Changes
+
+- a8cd641: The header has a language switcher, and the choice is saved in localStorage. The sidebar user widget opens an account menu (name, email, Account, Billing, Notifications, Log out; placeholders until a project adds auth) that opens on the correct side in RTL. `VITE_API_URL` is required and must be a full URL. Knip is removed from the project and CI.
+- 37dcd64: A login page at `/login` (from the shadcn `login-03` block, look only: Google, email and password), removable with `pnpm template:remove login`. Arabic text uses IBM Plex Sans Arabic, without the letter spacing that breaks joined letters. Work now goes through a `development` branch, and merging the version pull request publishes a GitHub release. `AGENTS.md` now covers tables, row actions, forms, TypeScript, translations, accessibility and branch names. Buttons and menu items show the hand cursor, and every field has a placeholder.
+
+### Patch Changes
+
+- 1657b5d: Update packages with security alerts (axios, zod, TanStack Router, Vite, shadcn and what they bring in): `pnpm audit` reports none. The size check uses `@size-limit/file` instead of the preset, which installed a headless browser it never used.
+
 ## 0.3.0
 
 ### Minor Changes
