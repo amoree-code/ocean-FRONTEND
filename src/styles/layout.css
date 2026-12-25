@@ -38,6 +38,13 @@
   padding-inline: var(--page-padding-x);
 }
 
+/* Everything that is clicked shows the hand. The official menu and select items set the arrow with a
+   utility, so this one is outside any layer too. */
+[data-slot^="dropdown-menu-"][role^="menuitem"],
+[data-slot="select-item"] {
+  cursor: pointer;
+}
+
 /* A slim action bar under every dialog, its buttons in one row on a phone too.
    Outside any layer: it has to win over the padding utilities on the official footers. */
 [data-slot="dialog-footer"],
@@ -51,6 +58,12 @@
    Set here, on the official dialog's slot, so components/ui stays identical to the registry.
    In the base layer, so a className on DialogContent still wins. */
 @layer base {
+  /* Tailwind leaves buttons with the arrow. In the base layer, so a cursor utility still wins. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   [data-slot="dialog-content"] {
     max-height: 90svh;
     overflow-y: auto;

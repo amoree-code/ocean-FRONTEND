@@ -234,6 +234,7 @@ function useDocumentColumns() {
                 className="h-8 w-16 border-transparent bg-transparent text-end shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
                 defaultValue={row.original.target}
                 id={`${row.original.id}-target`}
+                placeholder="Target"
               />
             </form>
           ),
@@ -258,6 +259,7 @@ function useDocumentColumns() {
                 className="h-8 w-16 border-transparent bg-transparent text-end shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
                 defaultValue={row.original.limit}
                 id={`${row.original.id}-limit`}
+                placeholder="Limit"
               />
             </form>
           ),
@@ -676,7 +678,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           <form className="flex flex-col gap-4">
             <div className="flex flex-col gap-3">
               <Label htmlFor="header">Header</Label>
-              <Input id="header" defaultValue={item.header} />
+              <Input id="header" placeholder="Enter a header" defaultValue={item.header} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
@@ -718,11 +720,11 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
                 <Label htmlFor="target">Target</Label>
-                <Input id="target" defaultValue={item.target} />
+                <Input id="target" placeholder="Enter a target" defaultValue={item.target} />
               </div>
               <div className="flex flex-col gap-3">
                 <Label htmlFor="limit">Limit</Label>
-                <Input id="limit" defaultValue={item.limit} />
+                <Input id="limit" placeholder="Enter a limit" defaultValue={item.limit} />
               </div>
             </div>
             <div className="flex flex-col gap-3">

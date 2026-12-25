@@ -128,7 +128,7 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
   `index.tsx`, `schema.ts`, `services.ts`, `type.ts`, `helpers.ts`.
 - **Exports and imports.** Named exports only (config files excepted). Import across folders with `@/`, inside a feature with relative paths.
 - **TypeScript** is strict, with unchecked index access on: no `any`, no `@ts-ignore`, no `!` to silence a possible `undefined`. Derive form and filter types with `z.infer`.
-- **Forms** are react-hook-form + `zodResolver`, with one `Field` per input (`FieldLabel`, the input, `FieldError`), `noValidate` on the form and `aria-invalid` on the input.
+- **Forms** are react-hook-form + `zodResolver`, with one `Field` per input (`FieldLabel`, the input with its placeholder, `FieldError`), `noValidate` on the form and `aria-invalid` on the input.
   A schema whose messages the user reads is a factory that takes `t`: `createExampleSchema(t)`. Buttons are disabled while the request runs, and closing a dialog resets its form.
 - **Comments** say why, not what. Keep them short, and update them with the code they describe.
 
@@ -169,6 +169,9 @@ Inside a dialog with a form the message is a `FieldError` under the fields; an a
 - **Dialog footers are slim**: `layout.css` sets their padding (`--dialog-footer-padding-y`) and keeps the buttons in one row; every footer button is `size="sm"`.
 - **Toasts** go through `AppToaster` (call `toast` from `sonner`): top end corner, below the header. `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`.
   A toast says what changed (its own key) and on what (`description`: the record's name). Never pass `style` or `toastOptions` to the `Toaster`. **Status colours** go through `StatusBadge`.
+- **Every field has a placeholder**, a translated key that says what to enter or choose (`example.placeholders.name`: "Enter a name"), on inputs, textareas, selects and search boxes.
+  It never replaces the label. An example value that is not words, such as `m@example.com`, needs no key. The one exception is a control that always holds a value, such as the page size.
+- **The hand cursor** is on every button, menu item and select item, set once in `layout.css`; do not add `cursor-pointer` in components.
 - **Accessibility.** An icon-only button has a translated `aria-label`, every input has a visible label, and everything works with the keyboard. Colour is never the only sign of a state.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 

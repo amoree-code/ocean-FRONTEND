@@ -52,7 +52,7 @@ export function FilterExample({
       search={{
         id: 'filter-name',
         label: t('example.fields.name'),
-        placeholder: t('example.fields.name'),
+        placeholder: t('example.placeholders.search'),
         value: draft.name,
         onChange: (next) => setDraft((current) => ({ ...current, name: next })),
       }}
@@ -72,7 +72,7 @@ export function FilterExample({
           onValueChange={(next) => setDraft((current) => ({ ...current, status: next }))}
         >
           <SelectTrigger id="filter-status">
-            <SelectValue />
+            <SelectValue placeholder={t('example.placeholders.status')} />
           </SelectTrigger>
           <SelectContent position="popper">
             <SelectItem value={ALL}>{t('example.filters.all_statuses')}</SelectItem>

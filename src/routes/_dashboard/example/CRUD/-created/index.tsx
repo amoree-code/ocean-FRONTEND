@@ -70,6 +70,7 @@ export function CreateExample() {
               <FieldLabel htmlFor="create-name">{t('example.fields.name')}</FieldLabel>
               <Input
                 id="create-name"
+                placeholder={t('example.placeholders.name')}
                 autoComplete="off"
                 aria-invalid={!!errors.name}
                 {...form.register('name')}

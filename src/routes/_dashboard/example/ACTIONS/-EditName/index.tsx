@@ -58,6 +58,7 @@ function EditExampleName({ item, onClose }: ExampleActionProps) {
               <FieldLabel htmlFor="edit-name">{t('example.fields.name')}</FieldLabel>
               <Input
                 id="edit-name"
+                placeholder={t('example.placeholders.name')}
                 autoComplete="off"
                 aria-invalid={!!errors.name}
                 {...form.register('name')}
