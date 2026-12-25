@@ -5,7 +5,7 @@ These rules apply to every AI coding agent working in this template or in a proj
 this file is the rules. Follow them even when a shortcut is possible. If a rule blocks the task, or the user asks for
 something that breaks a rule, stop and ask; do not work around it silently.
 
-The template is deliberately neutral. It ships no authentication, no roles, no WebSocket, no mock backend and
+The template is deliberately neutral. It ships no authentication (the login page is only a look), no roles, no WebSocket, no mock backend and
 no tests: every project has its own requirements for those, and adds them when it needs them (see "Adding what the template leaves out").
 
 Stack: React 19, Vite, TypeScript strict, TanStack Router/Query/Table v9, react-hook-form + zod 4,
@@ -20,14 +20,14 @@ Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Bi
 5. **Verify.** Run the Definition of done. For UI, look at it in a browser.
 6. **Record.** Add a changeset (`pnpm changeset`, or `pnpm changeset --empty` when nothing user-facing changed).
 7. **Report.** List what you verified and what you assumed, separately, including the checks you did not run.
-8. **Hand off.** Open a pull request only when asked. Never push, merge, force-push or rewrite history without explicit approval.
+8. **Hand off.** Open a pull request, into `development`, only when asked. Never push, merge, force-push or rewrite history without explicit approval.
 
 ## Starting a new project from this template
 
 When asked to start a project, follow the "Start a new project" checklist in README.md:
 rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
 replace the brand icon in `components/sidebar/AppSidebar.tsx`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
-Copy the shape of `routes/_dashboard/example/`, then run `pnpm template:remove example` (and `home`) once the first real pages exist.
+Copy the shape of `routes/_dashboard/example/`, then run `pnpm template:remove example` (and `home`, and `login` when the project has no sign-in) once the first real pages exist.
 A project changes tokens and content, not structure.
 
 ## Folder structure (do not deviate)
@@ -65,6 +65,7 @@ src/
         └── <feature>/            # `example/` is the reference (removable)
             ├── index.tsx         # THE route: validateSearch, useQuery, composes the pieces below
             ├── -components/      # only what two leaves of this feature share
+            │                     # (`example/-data.ts` stands in for a backend; a real feature has no such file)
             ├── CRUD/
             │   ├── -list/        # index.tsx services.ts schema.ts type.ts helpers.ts
             │   │                 # -components/{-filter/index.tsx, RowActions.tsx}
@@ -92,6 +93,8 @@ Where things go:
 | Backend shape or error change | `src/lib/axios.ts`, `src/shared/helpers/apiErrors.ts`, `src/shared/types/pagination.ts` |
 | Reusable UI used by 2+ features | `src/components/common/` |
 | Base UI component | shadcn into `src/components/ui` |
+| A signed-out page | `src/routes/_auth/<page>/`, with its form in `-components/` |
+| A size that is not on the Tailwind scale | a token in `src/styles/layout.css` |
 | App name, API URL, other env variables | `src/env.ts` (+ `.env.example`) |
 | Theme · extra colours · spacing | `src/styles.css` · `src/styles/tokens.css` · `src/styles/layout.css` |
 
@@ -107,22 +110,35 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 - **Every CRUD and ACTIONS leaf is self-contained:** its own `index.tsx`, `services.ts` and `schema.ts`, even when two leaves
   call the same endpoint. An action renders its own dialog and form; never factor two actions into one shared dialog.
   A leaf imports the feature's shapes from `CRUD/-list/type.ts`, which also holds the feature's action contract.
+- **Query keys** come from `keysQuery`: `[keysQuery.ListX, params]` for the list, and a mutation invalidates `[keysQuery.ListX]`.
 - **`useQuery` and `useMutation` are written inline** where they are used: no `queryOptions` factories, no route loaders.
-  A list renders its skeleton, `ErrorView` or empty state from `isLoading`, `isError` or an empty array.
+  A list renders its skeleton, `ErrorView` or empty state from `isLoading`, `isError` or an empty array. The skeleton is `TableSkeleton`
+  with the list's own `columns`, inside the page, so the header and filters never jump. A paged list uses `keepPreviousData` and dims while it refetches.
+- **Row actions.** Each `ACTIONS/` folder exports one action object (id, icon, `labelKey`, `Component`); `RowActions.tsx` lists them and renders
+  the open one outside the menu. An action gets the row and `onClose`, nothing else.
+- **Tables** go through `DataTable` with columns from `createColumns<T>()`. Paging and sorting are the server's; register a table feature in `tableFeatures.ts` only when it is used.
 - **Services are plain async functions** on the shared axios instance: no hooks, no toasts, no navigation, no own instance.
+- **Backend shapes** keep the backend's field names. A different envelope is adapted in `shared/types/pagination.ts` and `lib/axios.ts`, never inside a feature.
+- **Environment variables** are read from `env` (`src/env.ts`), never from `import.meta.env` (the devtools switch in `__root.tsx` is the one exception); a new one is added there and to `.env.example`.
 - **Search params own the filters.** `CRUD/-list/schema.ts` extends `baseQuery` and is passed to `validateSearch` as it is
   (zod 4 needs no adapter). A new filter resets to page 1; the page size survives.
 - **State owners, one each.** Server data: TanStack Query. Filters and paging: search params. Forms: react-hook-form + zod.
   Everything else: `useState`/`useReducer`. Never add Redux, Zustand, MobX, another UI library or another router.
 - **File names.** Components are `PascalCase.tsx` with named exports; logic is `camelCase.ts`; a leaf's files are exactly
   `index.tsx`, `schema.ts`, `services.ts`, `type.ts`, `helpers.ts`.
-- **Forms.** A schema whose messages the user reads is a factory that takes `t`: `createExampleSchema(t)`.
+- **Exports and imports.** Named exports only (config files excepted). Import across folders with `@/`, inside a feature with relative paths.
+- **TypeScript** is strict, with unchecked index access on: no `any`, no `@ts-ignore`, no `!` to silence a possible `undefined`. Derive form and filter types with `z.infer`.
+- **Forms** are react-hook-form + `zodResolver`, with one `Field` per input (`FieldLabel`, the input, `FieldError`), `noValidate` on the form and `aria-invalid` on the input.
+  A schema whose messages the user reads is a factory that takes `t`: `createExampleSchema(t)`. Buttons are disabled while the request runs, and closing a dialog resets its form.
+- **Comments** say why, not what. Keep them short, and update them with the code they describe.
 
 ## Language and text
 
 - **Every user-facing text is a key**, translated with `useLocale().t(key)`. No text in components (the demo `-home/` is the one exception).
   Never import `i18next` in a component: `LocaleProvider` wraps it, so a project can move to Tolgee or a CDN by changing `lib/i18n.ts` and the provider only.
 - Keys are flat and dot-separated by feature: `example.create.title`. A key missing from any language is a type error, and so is a typo in `t('...')`.
+- A new key is written in every language in the same change, in natural Arabic, not word for word. Parameters are `{{name}}`.
+- Email, phone, code and URL inputs are `dir="ltr"` in every language.
 - `useLocale()` returns `{ lang, dir, locale, setLang, t }`. Format numbers and dates with `toLocaleString(locale)` / `Intl`.
 - **Add a language:** one line in `LANGS` (`shared/helpers/languages.ts`), its file in `src/locales/`, its import in `lib/i18n.ts`.
 
@@ -132,20 +148,28 @@ If a rule blocks a task, stop and ask instead of inventing a new location. Keep 
 message key (`errors.network`, `errors.forbidden`...); show it with `t(apiErrorKey(error))`. **Never show raw backend messages.**
 The code that handles an error (a form, a mutation's `onError`) shows the message; a failed page load shows `ErrorView`. Nothing shows errors globally.
 
+Inside a dialog with a form the message is a `FieldError` under the fields; an action without a form uses `toast.error`.
+
 ## UI rules
 
 - **shadcn only.** Add components with the shadcn MCP (`.mcp.json`) or `pnpm exec shadcn add <name>`; they land in `src/components/ui`.
-  Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping.
+  Do not hand-write base UI components or add another component library. Treat `ui/` as vendor code (excluded from Biome); customize by wrapping, or style its `data-slot` in `layout.css`.
+  Look for an official component before writing markup: a panel is a `Card`, an empty state is `Empty`, a form field is `Field`.
   The registry imports `cn` from the `cn` package; keep it. Never run `shadcn add` for a block (such as `dashboard-01`) into the repo: it writes files outside the folder structure above. Read it with `shadcn view <block>` and place its parts by hand, as `_auth/login/` does with `login-03`.
 - **Spacing comes from tokens** in `src/styles/layout.css` (`--page-padding-x/y`, `--page-gap`, `page-container`, `page-inset-x`).
-  Do not hardcode page padding or section gaps in components.
+  Do not hardcode page padding or section gaps in components. No arbitrary values (`w-[150px]`) outside `ui/` and the demo `-home/`.
 - **Fonts.** Latin text is Geist, Arabic is IBM Plex Sans Arabic, chosen per letter by the one `--font-sans` stack in `src/styles.css`. Letter spacing is off in Arabic (`layout.css`), because it breaks joined letters.
 - **Colors** only from theme tokens in `src/styles.css` and `src/styles/tokens.css` (`bg-background`, `text-muted-foreground`...). No raw hex or palette colors.
+- **One background.** Every page, signed in or out, sits on `bg-background`; panels on it are `bg-card`. Do not use `bg-muted` for a whole page.
 - Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLang('ar')`) works.
   Radix `side` (left/right) does not flip: compute it from `useLocale().dir`. `align` (start/end) already flips; pass it as written.
 - **Every list page filters through `FilterBar`**: a search box, a "Filters" sheet, Reset. The page keeps the draft; the URL holds the applied values.
+- **Dialogs.** A dialog's form is `className="contents"`, so it takes the dialog's own gap and footer. Deleting, or anything that cannot be undone, asks first in an `AlertDialog` that names the record.
+  Every `SelectContent` is `position="popper"`, or the list covers its field.
 - **Dialog footers are slim**: `layout.css` sets their padding (`--dialog-footer-padding-y`) and keeps the buttons in one row; every footer button is `size="sm"`.
-- **Toasts** go through `AppToaster` (call `toast` from `sonner`): top end corner, below the header. `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`. **Status colours** go through `StatusBadge`.
+- **Toasts** go through `AppToaster` (call `toast` from `sonner`): top end corner, below the header. `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`.
+  A toast says what changed (its own key) and on what (`description`: the record's name). Never pass `style` or `toastOptions` to the `Toaster`. **Status colours** go through `StatusBadge`.
+- **Accessibility.** An icon-only button has a translated `aria-label`, every input has a visible label, and everything works with the keyboard. Colour is never the only sign of a state.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
 ## Dashboard shell (`routes/_dashboard/route.tsx`, `components/sidebar`)
@@ -163,6 +187,8 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
   `activeNavLink` picks the one active link (path-segment match, the most specific wins) for both the sidebar and the header title. Links close the mobile sheet on navigate.
 - **Brand.** The brand mark lives in `SidebarHeader` in `AppSidebar.tsx`; projects replace the icon, not the structure.
 - **User widget.** `SidebarFooter` shows `NavUser` (avatar, name, email) when `AppSidebar` gets a `user`; `routes/_dashboard/route.tsx` passes a placeholder until the project has real auth.
+- **Signed-out pages** (`routes/_auth/route.tsx`) have no sidebar or header: the brand and one narrow column on the dashboard background.
+  A form there that is not connected yet keeps `preventDefault`, or the browser puts the password in the URL.
 - **Header.** The page title is the label of the sidebar entry the path belongs to; header actions (language, theme) stay at the end.
 
 ## Adding what the template leaves out
@@ -190,6 +216,7 @@ Never put secrets in files; `.env` holds only the variables listed in `.env.exam
 
 ## Branches, changesets and releases
 
+- Branch names: `feat/…`, `fix/…`, `chore/…`, `docs/…`, `refactor/…`. Commits follow the same words: `feat: add the invoices page`, one purpose per commit.
 - **`development`** holds all the work; **`main`** holds released code. Feature branches open their pull request into `development`,
   and `development` opens one into `main` to release. The README has the picture.
 
@@ -211,7 +238,8 @@ pnpm typecheck && pnpm lint && pnpm build && pnpm size
 **Tests are temporary.** The template keeps `playwright.config.ts` and `pnpm e2e` but no test files. To verify a change, write specs in `e2e/`
 (stub the API with `page.route`), run `pnpm e2e`, then **delete the specs** (and `test-results/`) before you commit. Do not commit test files.
 A UI change is verified only after looking at it in the browser (desktop and mobile, light and dark) and saying which of those you checked.
-Every pull request needs a changeset (see above).
+Check Arabic (right to left) as well as English.
+When you touch a removable part, also run `pnpm template:remove <part>` in a scratch clone. Every pull request needs a changeset (see above).
 
 ## Working rules
 
@@ -220,12 +248,15 @@ Every pull request needs a changeset (see above).
 - Keep changes small and match the surrounding style (Biome formats; run `pnpm lint:fix`).
 - Tell the user what was verified versus assumed. Never claim a check passed without running it.
 - Ask before deleting files or folders, adding a dependency, or changing a rule in this file.
+- A change that makes a line in this file or in README.md wrong updates that line in the same commit.
+- Never weaken or remove a check, a hook or a size limit to make a change pass.
 - Git: work on a branch from `development`, never on `main`; do not push, merge or rewrite history without explicit approval.
 
 ## Never
 
 - Add another UI library, state store, router, HTTP client or CSS approach.
 - Hardcode colors, spacing or user-facing text.
+- Read `import.meta.env` outside `src/env.ts`, or create a second axios instance.
 - Use physical direction classes (`ml-`, `pr-`, `left-`, `text-right`...).
 - Reshape backend data inside a feature, show a raw backend error, or toast an error a page already shows itself.
 - Import from another feature, or put feature code in `shared/` or `components/common/`.
