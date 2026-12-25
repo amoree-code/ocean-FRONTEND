@@ -9,6 +9,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { env } from '@/env';
@@ -22,7 +23,7 @@ export function AppSidebar({
   user,
   ...props
 }: Omit<ComponentProps<typeof Sidebar>, 'side'> & { user?: NavUserData }) {
-  const { dir } = useLocale();
+  const { dir, t } = useLocale();
   const { isMobile, setOpenMobile } = useSidebar();
 
   return (
@@ -32,11 +33,11 @@ export function AppSidebar({
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
       {...props}
     >
-      <SidebarHeader className="p-3 pb-0 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:pb-0">
+      <SidebarHeader className="border-sidebar-border border-b">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link className="" to="/" onClick={() => isMobile && setOpenMobile(false)}>
+              <Link to="/" onClick={() => isMobile && setOpenMobile(false)}>
                 {/* Brand mark: replace the icon with the project logo. */}
                 <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Command className="size-4" />
@@ -48,13 +49,14 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={sidebarData.navMain} />
+        <NavMain groups={sidebarData.navMain} />
       </SidebarContent>
       {user ? (
-        <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
+        <SidebarFooter className="border-sidebar-border border-t">
           <NavUser user={user} />
         </SidebarFooter>
       ) : null}
+      <SidebarRail aria-label={t('nav.toggle_sidebar')} title={t('nav.toggle_sidebar')} />
     </Sidebar>
   );
 }

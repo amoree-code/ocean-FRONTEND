@@ -140,7 +140,8 @@ The code that handles an error (a form, a mutation's `onError`) shows the messag
 - Use logical classes (`ms-/me-/ps-/pe-/start/end/text-start`), never `ml-/mr-/pl-/pr-/left-/right-/text-left`, and `rtl:rotate-180` on directional icons, so RTL (`setLang('ar')`) works.
   Radix `side` (left/right) does not flip: compute it from `useLocale().dir`. `align` (start/end) already flips; pass it as written.
 - **Every list page filters through `FilterBar`**: a search box, a "Filters" sheet, Reset. The page keeps the draft; the URL holds the applied values.
-- **Toasts** go through `AppToaster` (call `toast` from `sonner`). `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`. **Status colours** go through `StatusBadge`.
+- **Dialog footers are slim**: `layout.css` sets their padding (`--dialog-footer-padding-y`) and keeps the buttons in one row; every footer button is `size="sm"`.
+- **Toasts** go through `AppToaster` (call `toast` from `sonner`): top end corner, below the header. `toast.error` passes `{ duration: ERROR_TOAST_DURATION }`. **Status colours** go through `StatusBadge`.
 - Every list, form and page must handle loading, empty, error and denied states, in both light and dark theme.
 
 ## Dashboard shell (`routes/_dashboard/route.tsx`, `components/sidebar`)
@@ -152,8 +153,10 @@ Follows the shadcn `sidebar-16` structure; do not change it without being asked.
   and do not make the window scroll again. `sticky` elements inside a page stick relative to `#main-content`.
 - **Scroll reset and restore** are handled by the router (`scrollToTopSelectors` + `data-scroll-restoration-id`); do not scroll manually on navigation.
 - **Sidebar.** `collapsible="icon"`: collapsed shows icons with tooltips and its state persists in the `sidebar_state` cookie.
-  Navigation is `sidebarData.ts`: one line per page, with the label's key.
-  The active item uses `isNavActive` (path-segment match). Links close the mobile sheet on navigate.
+  `SidebarRail` toggles it from its edge. Groups, header and footer keep the official `p-2`, so icons do not move when it collapses.
+  Navigation is `sidebarData.ts`: groups with an optional heading, one line per page, with the label's key.
+  A row with `items` instead of `to` is a section that opens to show its pages: `{ label, icon, items: [{ to, label }] }`.
+  `activeNavLink` picks the one active link (path-segment match, the most specific wins) for both the sidebar and the header title. Links close the mobile sheet on navigate.
 - **Brand.** The brand mark lives in `SidebarHeader` in `AppSidebar.tsx`; projects replace the icon, not the structure.
 - **User widget.** `SidebarFooter` shows `NavUser` (avatar, name, email) when `AppSidebar` gets a `user`; `routes/_dashboard/route.tsx` passes a placeholder until the project has real auth.
 - **Header.** The page title is the label of the sidebar entry the path belongs to; header actions (language, theme) stay at the end.

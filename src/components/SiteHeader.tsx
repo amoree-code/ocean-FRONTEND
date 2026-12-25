@@ -12,14 +12,14 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { env } from '@/env';
 import { useLocale } from '@/provider/locale-provider';
 import { LocaleSwitcher } from './LangSwitcher';
-import { navLabelFor } from './sidebar/sidebarData';
+import { activeNavLink } from './sidebar/sidebarData';
 import { ThemeToggle } from './ThemeToggle';
 
 export function SiteHeader() {
   const { t } = useLocale();
   // Page title = the translation key of the sidebar entry the current path belongs to.
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const pageTitle = navLabelFor(pathname);
+  const pageTitle = activeNavLink(pathname)?.label;
   const title = pageTitle ? t(pageTitle) : env.VITE_APP_NAME;
 
   useEffect(() => {

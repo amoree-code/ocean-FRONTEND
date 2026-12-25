@@ -45,8 +45,10 @@ function DeleteExample({ item, onClose }: ExampleActionProps) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={remove.isPending}>{t('common.cancel')}</AlertDialogCancel>
-          <Button variant="destructive" onClick={onDelete} disabled={remove.isPending}>
+          <AlertDialogCancel size="sm" disabled={remove.isPending}>
+            {t('common.cancel')}
+          </AlertDialogCancel>
+          <Button size="sm" variant="destructive" onClick={onDelete} disabled={remove.isPending}>
             {t('example.actions.delete')}
           </Button>
         </AlertDialogFooter>

@@ -79,10 +79,16 @@ export function CreateExample() {
             {create.error ? <FieldError>{t(apiErrorKey(create.error))}</FieldError> : null}
           </FieldGroup>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={close} disabled={create.isPending}>
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              onClick={close}
+              disabled={create.isPending}
+            >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button size="sm" type="submit" disabled={create.isPending}>
               {create.isPending ? t('common.saving') : t('common.save')}
             </Button>
           </DialogFooter>

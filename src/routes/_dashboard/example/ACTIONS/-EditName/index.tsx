@@ -67,10 +67,16 @@ function EditExampleName({ item, onClose }: ExampleActionProps) {
             {update.error ? <FieldError>{t(apiErrorKey(update.error))}</FieldError> : null}
           </FieldGroup>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={update.isPending}>
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={update.isPending}
+            >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={update.isPending}>
+            <Button size="sm" type="submit" disabled={update.isPending}>
               {update.isPending ? t('common.saving') : t('common.save')}
             </Button>
           </DialogFooter>

@@ -3,6 +3,7 @@
 :root {
   --layout-sidebar-width: 16rem;
   --layout-header-height: 3.5rem;
+  --dialog-footer-padding-y: 0.5rem;
   --page-padding-x: 1.5rem;
   --page-padding-y: 1.5rem;
   --page-gap: 1.5rem;
@@ -29,6 +30,15 @@
 /* Horizontal inset that matches page-container (header, toolbars). */
 @utility page-inset-x {
   padding-inline: var(--page-padding-x);
+}
+
+/* A slim action bar under every dialog, its buttons in one row on a phone too.
+   Outside any layer: it has to win over the padding utilities on the official footers. */
+[data-slot="dialog-footer"],
+[data-slot="alert-dialog-footer"] {
+  flex-direction: row;
+  justify-content: flex-end;
+  padding-block: var(--dialog-footer-padding-y);
 }
 
 /* A dialog never grows past the screen: its content scrolls instead.
