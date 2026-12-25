@@ -1,9 +1,0 @@
-import axios from 'axios';
-import { env } from '@/app/config/env';
-
-export const httpClient = axios.create({
-  baseURL: env.VITE_API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});

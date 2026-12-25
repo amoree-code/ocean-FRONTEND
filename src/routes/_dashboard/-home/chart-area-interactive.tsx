@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
-import { useLocale } from '@/app/providers/locale-provider';
 import {
   Card,
   CardAction,
@@ -8,21 +7,22 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/shared/components/ui/card';
+} from '@/components/ui/card';
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from '@/shared/components/ui/chart';
+} from '@/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shared/components/ui/select';
-import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group';
+} from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useLocale } from '@/provider/locale-provider';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 
 const chartData = [
