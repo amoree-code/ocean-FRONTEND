@@ -61,12 +61,12 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 
 ## Start a new project from this template
 
-On GitHub: Settings → General → tick **Template repository**, then **Use this template** creates a clean copy with no history.
+On GitHub, **Use this template** creates a clean copy with no history.
 Without GitHub, copy the folder without `.git`. Then create the `development` branch: all work starts there.
 
 1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set the app name
    as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
-2. Replace the brand icon in `src/components/sidebar/AppSidebar.tsx` with the project logo.
+2. Put the project logo in place of the brand icon in `src/components/sidebar/AppSidebar.tsx`, `src/routes/_auth/route.tsx` (when login stays) and `public/favicon.svg`.
 3. Adjust theme tokens in `src/styles.css` and `src/styles/tokens.css`, and layout tokens in `src/styles/layout.css`.
 4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `keys.ts` and the locale files.
 5. Commit, then run `pnpm template:remove all` to drop the example, the demo home and the login page (keep login with `example` and `home` instead).
