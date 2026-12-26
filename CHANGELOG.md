@@ -1,5 +1,11 @@
 # frontend-template
 
+## 2.0.1
+
+### Patch Changes
+
+- a1aded3: The template has an MIT license, and the README has the commands that start a new project from it. A project made from the template no longer publishes the template's version as its own first release.
+
 ## 2.0.0
 
 ### Major Changes
