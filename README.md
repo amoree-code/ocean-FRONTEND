@@ -55,21 +55,44 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | `pnpm typecheck` · `pnpm lint` | read-only checks (`pnpm lint:fix` writes) |
 | `pnpm size` | bundle budget |
 | `pnpm e2e` | Playwright, only while verifying a change: write specs in `e2e/`, run them, then delete them |
-| `pnpm ci` | everything CI runs, in order |
+| `pnpm run ci` | everything CI runs, in order |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
 
-On GitHub, **Use this template** creates a clean copy with no history.
-Without GitHub, copy the folder without `.git`. Then create the `development` branch: all work starts there.
+Every project starts as its own repository, made from this one. With the [GitHub CLI](https://cli.github.com), change the first line and run the rest as it is:
 
-1. Run `pnpm install`. Rename `name` in `package.json`, set `version` to `0.1.0`, reset `CHANGELOG.md`, and set the app name
-   as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
-2. Put the project logo in place of the brand icon in `src/components/sidebar/AppSidebar.tsx`, `src/routes/_auth/route.tsx` (when login stays) and `public/favicon.svg`.
-3. Adjust theme tokens in `src/styles.css` and `src/styles/tokens.css`, and layout tokens in `src/styles/layout.css`.
-4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `src/lib/query.ts` and the locale files.
-5. Delete the demo parts you do not need: AGENTS.md ("Removing the demo parts") lists what belongs to each.
-6. Copy `.env.example` to `.env`, then connect the backend (below).
+```bash
+NAME=my-app-dashboard
+gh repo create "$NAME" --private --template amoree-code/ocean-FRONTEND --clone
+cd "$NAME"
+git switch -c development                    # all work starts here; a copy has only main
+npm pkg set name="$NAME" version=0.0.0       # the first release will be 0.1.0
+rm CHANGELOG.md                              # Changesets writes the project's own
+cp .env.example .env
+pnpm install
+```
+
+Without the CLI, choose **Use this template** on GitHub and clone the copy.
+
+Then, once per project:
+
+1. **Name.** Set the app name as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
+2. **Logo.** Replace the brand icon in `src/components/sidebar/AppSidebar.tsx`, `src/routes/_auth/route.tsx` (when login stays) and `public/favicon.svg`.
+3. **Look.** Adjust the theme tokens in `src/styles.css` and `src/styles/tokens.css`, and the layout tokens in `src/styles/layout.css`.
+4. **Pages.** Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `src/lib/query.ts` and the locale files.
+   Then delete the demo parts you do not need: AGENTS.md ("Removing the demo parts") lists what belongs to each.
+5. **Backend.** Connect it (below). Its own template is [ocean-BACKEND](https://github.com/amoree-code/ocean-BACKEND).
+6. **License.** The copy carries this template's MIT license. For a project that is not open source, delete `LICENSE` and run `npm pkg delete license`.
+7. **First changeset.** Run `pnpm changeset`, choose **minor**, and describe the first version. Then commit and `git push -u origin development`.
+8. **GitHub settings,** which a copy does not inherit. Allow the `Release` workflow to open its pull request (or Settings → Actions → General):
+
+   ```bash
+   gh api -X PUT "repos/{owner}/{repo}/actions/permissions/workflow" \
+     -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
+   ```
+
+   In a public repository, also turn on secret scanning and push protection (Settings → Advanced Security).
 
 ## Connect a backend
 
@@ -112,5 +135,8 @@ flowchart LR
 
 GitHub does not start the checks of the Version Packages pull request by itself: open it and choose **Approve workflows to run**.
 Hosting is the project's choice; its deploy job goes in `release.yml` after `release`.
-One-time setup per repository: Settings → Actions → General →
-"Allow GitHub Actions to create and approve pull requests".
+The workflow needs one GitHub setting: "Start a new project from this template", step 8.
+
+## License
+
+[MIT](LICENSE) © Ameer Abdulkareem Jabbar Lami

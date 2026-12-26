@@ -24,8 +24,8 @@ Tailwind v4 + shadcn/ui radix-nova, axios, i18next, Playwright (config only), Bi
 
 ## Starting a new project from this template
 
-When asked to start a project, follow the "Start a new project" checklist in README.md:
-rename the package and reset the version and `CHANGELOG.md`, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
+When asked to start a project, follow "Start a new project from this template" in README.md, commands first:
+create the copy and its `development` branch, rename the package, set the version to `0.0.0`, delete `CHANGELOG.md`, settle the license, set `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`,
 replace the brand icon in `components/sidebar/AppSidebar.tsx`, `routes/_auth/route.tsx` and `public/favicon.svg`, retune `tokens.css`/`layout.css`, then add features under `routes/_dashboard/<feature>/`.
 Copy the shape of `routes/_dashboard/example/`, then delete the demo parts (see "Removing the demo parts") once the first real pages exist.
 A project changes tokens and content, not structure.
