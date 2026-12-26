@@ -55,7 +55,7 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | `pnpm typecheck` · `pnpm lint` | read-only checks (`pnpm lint:fix` writes) |
 | `pnpm size` | bundle budget |
 | `pnpm e2e` | Playwright, only while verifying a change: write specs in `e2e/`, run them, then delete them |
-| `pnpm ci` | everything CI runs, in order |
+| `pnpm run ci` | everything CI runs, in order |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
