@@ -1,9 +1,6 @@
 import { Toaster } from '@/components/ui/sonner';
+import { useIsMobile } from '@/lib/use-mobile';
 import { useLocale } from '@/provider/locale-provider';
-import { useIsMobile } from '@/shared/hooks/use-mobile';
-
-/** An error stays up longer than a success (Sonner's 4s): it is read, not glanced at. Pass it to `toast.error`. */
-export const ERROR_TOAST_DURATION = 6000;
 
 const belowHeader = { top: 'calc(var(--layout-header-height) + 1rem)' };
 
@@ -19,14 +16,17 @@ export function AppToaster() {
   const position = isMobile ? 'top-center' : dir === 'rtl' ? 'top-left' : 'top-right';
 
   return (
-    <Toaster
-      richColors
-      closeButton
-      dir={dir}
-      position={position}
-      offset={belowHeader}
-      mobileOffset={belowHeader}
-      visibleToasts={3}
-    />
+    // A click on a toast is not a click outside an open dialog, which would close it and lose the form.
+    <div role="presentation" onPointerDown={(event) => event.stopPropagation()}>
+      <Toaster
+        richColors
+        closeButton
+        dir={dir}
+        position={position}
+        offset={belowHeader}
+        mobileOffset={belowHeader}
+        visibleToasts={3}
+      />
+    </div>
   );
 }

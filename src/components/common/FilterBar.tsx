@@ -15,6 +15,9 @@ import {
 } from '@/components/ui/sheet';
 import { useLocale } from '@/provider/locale-provider';
 
+/** The entry a dropdown shows for "no filter"; it never reaches the API. */
+export const ALL = 'ALL';
+
 interface FilterBarProps {
   /** The page's main text filter, always in sight; Enter applies it. Leave it out when there is none. */
   search?: {

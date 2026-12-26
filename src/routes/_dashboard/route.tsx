@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { AppSidebar } from '@/components/sidebar/AppSidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { mainScrollId } from '@/shared/helpers/mainScroll';
 
 export const Route = createFileRoute('/_dashboard')({
   component: DashboardLayout,
@@ -22,7 +21,8 @@ const sidebarDefaultOpen = () => !document.cookie.split('; ').includes('sidebar_
 
 // Structure of the shadcn "sidebar-16" block: a full-width header on top, the sidebar below it,
 // and a flush SidebarInset for the page. App shell: the window never scrolls, only the SidebarInset
-// does, so the header and the fixed sidebar never drift from the page.
+// (`#main-content`, whose scroll the router resets in main.tsx) does, so the header and the fixed
+// sidebar never drift from the page.
 function DashboardLayout() {
   return (
     <SidebarProvider
@@ -34,8 +34,8 @@ function DashboardLayout() {
       <div className="flex min-h-0 flex-1">
         <AppSidebar user={user} />
         <SidebarInset
-          id={mainScrollId}
-          data-scroll-restoration-id={mainScrollId}
+          id="main-content"
+          data-scroll-restoration-id="main-content"
           className="overflow-y-auto overscroll-contain"
         >
           <div className="@container/main page-container">

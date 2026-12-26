@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ERROR_TOAST_DURATION } from '@/components/common/AppToaster';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,9 +11,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { keysQuery } from '@/lib/query';
 import { useLocale } from '@/provider/locale-provider';
-import { apiErrorKey } from '@/shared/helpers/apiErrors';
-import { keysQuery } from '@/shared/helpers/keys';
 import type { ExampleAction, ExampleActionProps } from '../../CRUD/-list/type';
 import { deleteExample } from './services';
 
@@ -32,7 +30,6 @@ function DeleteExample({ item, onClose }: ExampleActionProps) {
         toast.success(t('example.toast.deleted'), { description: item.name });
         onClose();
       },
-      onError: (error) => toast.error(t(apiErrorKey(error)), { duration: ERROR_TOAST_DURATION }),
     });
 
   return (

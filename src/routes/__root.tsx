@@ -1,7 +1,7 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { AppToaster } from '@/components/common/AppToaster';
-import type { RouterContext } from '@/shared/types/router';
 
 // Devtools overlay content, so they are opt-in: set VITE_DEVTOOLS=true.
 const Devtools =
@@ -22,7 +22,7 @@ const Devtools =
       })
     : null;
 
-export const Route = createRootRouteWithContext<RouterContext>()({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
     <>
       <Outlet />

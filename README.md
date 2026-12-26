@@ -14,7 +14,7 @@ Tailwind v4 + shadcn/ui · axios · i18next · Playwright (config only) · Biome
 2. **Standard over custom.** Use the official tool before building one: shadcn/ui for components, TanStack for
    routing, data and tables, React Hook Form for forms. No other UI library, no global store, no second router.
 3. **Backend-agnostic by design.** Pages never know the backend's shape. All adaptation (pagination, errors) lives in a few
-   files: `src/lib/axios.ts`, `src/shared/helpers/apiErrors.ts` and `src/shared/types/pagination.ts`.
+   files: `src/lib/axios.ts`, `src/lib/pagination.ts` and `src/shared/handlers/backendError.ts`.
    Switching backends means editing those files, not pages.
 4. **A feature owns its code.** Its list and create form live in `CRUD/`, every other operation in its own `ACTIONS/` folder.
    Code moves to `shared/` only when two real features need it. Nothing gets dumped in `utils/`.
@@ -23,7 +23,7 @@ Tailwind v4 + shadcn/ui · axios · i18next · Playwright (config only) · Biome
 6. **Every state is designed.** Loading, empty, error and denied states, in light and dark mode, on desktop
    and mobile. A screen isn't done until all of these work.
 7. **Tokens, not magic numbers.** Spacing, colors and layout sizes come from design tokens, so a project gets its own look by changing tokens, not components.
-8. **Delete freely.** `pnpm template:remove` takes out the demo home and the example feature without breaking the rest, and CI proves it.
+8. **Delete freely.** Each demo part is one folder and a few lines; AGENTS.md ("Removing the demo parts") lists them.
 9. **Verified, not assumed.** Type checks, lint and a bundle-size budget
    gate every change. Changesets record every change.
 10. **Ready for AI.** [AGENTS.md](AGENTS.md) holds the rules every AI agent follows here, so AI-written code matches
@@ -56,7 +56,6 @@ Set `VITE_DEVTOOLS=true` to show the Router/Query devtools.
 | `pnpm size` | bundle budget |
 | `pnpm e2e` | Playwright, only while verifying a change: write specs in `e2e/`, run them, then delete them |
 | `pnpm ci` | everything CI runs, in order |
-| `pnpm template:remove <example\|home\|login\|all>` | delete a demo part, with its packages |
 | `pnpm changeset` | record a change (required on every pull request) |
 
 ## Start a new project from this template
@@ -68,25 +67,28 @@ Without GitHub, copy the folder without `.git`. Then create the `development` br
    as `VITE_APP_NAME` (default in `src/env.ts`) and the title in `index.html`.
 2. Put the project logo in place of the brand icon in `src/components/sidebar/AppSidebar.tsx`, `src/routes/_auth/route.tsx` (when login stays) and `public/favicon.svg`.
 3. Adjust theme tokens in `src/styles.css` and `src/styles/tokens.css`, and layout tokens in `src/styles/layout.css`.
-4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `keys.ts` and the locale files.
-5. Commit, then run `pnpm template:remove all` to drop the example, the demo home and the login page (keep login with `example` and `home` instead).
+4. Build the first feature by copying the shape of `src/routes/_dashboard/example/`, and add its line to `sidebarData.ts`, `src/lib/query.ts` and the locale files.
+5. Delete the demo parts you do not need: AGENTS.md ("Removing the demo parts") lists what belongs to each.
 6. Copy `.env.example` to `.env`, then connect the backend (below).
 
 ## Connect a backend
 
 1. Set `VITE_API_URL` to the backend's full URL (required, validated as a URL). To avoid CORS in dev, keep `http://localhost:5173/api` and set `VITE_API_PROXY_TARGET` to the backend so Vite proxies `/api`.
-2. Adapt `src/lib/axios.ts` (base URL, headers), `src/shared/types/pagination.ts` (the list envelope) and `src/shared/helpers/apiErrors.ts` (error shapes).
+2. Adapt `src/lib/axios.ts` (base URL, headers), `src/lib/pagination.ts` (the list envelope) and `src/shared/handlers/backendError.ts` (error shapes).
 3. Write each feature's `services.ts` files against the real endpoints. The example's keep their data in memory and show the axios call in a comment.
 
-## HTTP errors
+## Errors
 
-`t(apiErrorKey(error))` gives the message for any failed request; raw backend text is never shown. A failed page load shows `ErrorView`.
+Two handlers in `src/shared/handlers/`, and pages handle nothing themselves:
+
+- **Validation** (`validationError.ts`): what a form's schema refuses is text under the field.
+- **Backend** (`backendError.ts`): every failed request is a toast with a general message for its status. Raw backend text is never shown. A list that could not load also shows a card with "Try again".
 
 ## Adding auth, roles, WebSocket or mocks
 
 They are not built in. [AGENTS.md](AGENTS.md) ("Adding what the template leaves out") says where each one goes.
 
-**Remove a page:** delete `src/routes/_dashboard/<feature>` and its lines in `sidebarData.ts`, `keys.ts` and the locale files, then run `pnpm typecheck`.
+**Remove a page:** delete `src/routes/_dashboard/<feature>` and its lines in `sidebarData.ts`, `src/lib/query.ts` and the locale files, then run `pnpm typecheck`.
 
 ## Changes and releases
 
@@ -106,7 +108,6 @@ flowchart LR
 |---|---|---|
 | `ci.yml` | every pull request, pushes to `development` and `main` | types, lint, build, size; a pull request into `main` must come from `development` |
 | `changeset-check.yml` | every pull request | fails without a changeset |
-| `template-remove.yml` | the template repository only | each demo part comes out cleanly |
 | `release.yml` | pushes to `main` | Version Packages, then the tag, the GitHub release and the merge back |
 
 GitHub does not start the checks of the Version Packages pull request by itself: open it and choose **Approve workflows to run**.
